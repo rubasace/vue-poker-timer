@@ -1,5 +1,6 @@
 <script setup>
 import { PkThemePicker } from '@/design-system'
-import { look } from './look.js'
+
+const theme = defineModel({ type: String, required: true })
 </script>
-<template><PkThemePicker v-model="look.theme"/></template>
+<template><PkThemePicker v-model="theme"/></template>

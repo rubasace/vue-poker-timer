@@ -1,13 +1,13 @@
 <script setup>
 /* The settings of the clock, whole, made with these components: an example of a long form in tabs. It works on a copy, and nothing changes until
  * Save. The real dialog is designed apart; no field here touches the app. */
-import { computed, reactive, ref, toRaw, watch } from 'vue'
+import { computed, reactive, ref, toRaw, toRef, watch } from 'vue'
 import { Coffee, Download, Plus } from '@lucide/vue'
 import {
-  PkBlindsTable, PkButton, PkCheckbox, PkColorField, PkDialog, PkFileField, PkNumberField, PkSelect, PkSwitch, PkTabs, PkTextField, overridable, useToast
+  PkBlindsTable, PkButton, PkCheckbox, PkColorField, PkDialog, PkFileField, PkNumberField, PkSelect, PkSwitch, PkTabs, PkTextField, overridable, useLevelUndo, useToast
 } from '@/design-system'
 import ThemeRack from './ThemeRack.vue'
-import { look, own } from './look.js'
+import { look, ownColors } from './look.js'
 
 const open = defineModel('open', { type: Boolean, default: false })
 const toast = useToast()
@@ -24,26 +24,25 @@ const saved = {
   levels, current: 7, sounds: { level: 'two-bells.mp3', break: '', minute: 'knock.wav' }, parts: ['details', 'blinds', 'look']
 }
 const draft = reactive({})
-watch(open, now => now && Object.assign(draft, structuredClone(toRaw(saved))), { immediate: true })
+const worn = reactive({ theme: look.theme, overrides: {} })
+const own = computed(() => ownColors(worn.theme))
+watch(open, now => {
+  if (!now) return
+  Object.assign(draft, structuredClone(toRaw(saved)))
+  Object.assign(worn, { theme: look.theme, overrides: { ...look.overrides } })
+}, { immediate: true })
 const wrong = computed(() => draft.name?.trim() ? '' : 'Give the tournament a name.')
 let made = 0
 function add(level) {
   const last = [...draft.levels].reverse().find(item => !item.break)?.bigBlind ?? 100
   draft.levels = [...draft.levels, { id: `new-${++made}`, ...level ?? { smallBlind: last, bigBlind: last * 2, ante: last * 2, minutes: 20 } }]
 }
-function removed({ level, index, current }) {
-  toast({
-    title: level.break ? 'Break removed' : 'Level removed',
-    action: { label: 'Undo', run: () => {
-      draft.levels = draft.levels.toSpliced(index, 0, level)
-      draft.current = index === current ? index : draft.current >= index ? draft.current + 1 : draft.current
-    } }
-  })
-}
-const setColor = (key, color) => color ? look.overrides[key] = color : delete look.overrides[key]
+const offerUndo = useLevelUndo(toRef(draft, 'levels'), toRef(draft, 'current'), { while: open })
+const setColor = (key, color) => color ? worn.overrides[key] = color : delete worn.overrides[key]
 function save(close) {
   if (wrong.value) return tab.value = 'details'
   Object.assign(saved, structuredClone(toRaw({ ...draft, levels: draft.levels.map(toRaw), sounds: toRaw(draft.sounds), parts: [...draft.parts] })))
+  Object.assign(look, { theme: worn.theme, overrides: { ...worn.overrides } })
   close()
   toast({ title: 'Settings saved', tone: 'positive' })
 }
@@ -61,24 +60,24 @@ function save(close) {
           <div class="cat-fields">
             <PkNumberField v-model="draft.fee" label="Entry fee" :currency="draft.currency"/>
             <PkNumberField v-model="draft.rake" label="Of which, for the house" :currency="draft.currency"/>
-            <PkNumberField v-model="draft.stack" label="Initial stack" :step="1000"/>
+            <PkNumberField v-model="draft.stack" whole label="Initial stack" :step="1000"/>
             <PkNumberField v-model="draft.guaranteed" label="Guaranteed prize" :currency="draft.currency" :step="50"/>
           </div>
           <PkSwitch v-model="draft.reentry" label="Re-entries" hint="Players out can buy in again"/>
           <div v-if="draft.reentry" class="cat-fields"><PkNumberField v-model="draft.reentryFee" label="Re-entry fee" :currency="draft.currency"/></div>
           <PkSwitch v-model="draft.addon" label="Add-ons" hint="One extra purchase of chips"/>
-          <div v-if="draft.addon" class="cat-fields"><PkNumberField v-model="draft.addonFee" label="Add-on fee" :currency="draft.currency"/><PkNumberField v-model="draft.addonStack" label="Add-on chips" :step="1000"/></div>
+          <div v-if="draft.addon" class="cat-fields"><PkNumberField v-model="draft.addonFee" label="Add-on fee" :currency="draft.currency"/><PkNumberField v-model="draft.addonStack" whole label="Add-on chips" :step="1000"/></div>
         </div>
       </template>
       <template #blinds>
-        <PkBlindsTable v-model="draft.levels" v-model:current="draft.current" @remove="removed"/>
+        <PkBlindsTable v-model="draft.levels" v-model:current="draft.current" @remove="offerUndo"/>
         <div class="cat-row cat-form-actions"><PkButton variant="tonal" :icon="Plus" @click="add()">Add level</PkButton><PkButton :icon="Coffee" @click="add({ break: true, minutes: 15 })">Add break</PkButton></div>
       </template>
       <template #look>
         <div class="cat-form">
-          <div class="cat-stack"><h3 class="cat-h4">Theme</h3><ThemeRack/></div>
+          <div class="cat-stack"><h3 class="cat-h4">Theme</h3><ThemeRack v-model="worn.theme"/></div>
           <div class="cat-fields">
-            <PkColorField v-for="item in overridable" :key="item.key" :label="item.label" :fallback="own[item.key]" :model-value="look.overrides[item.key] ?? null" @update:model-value="color => setColor(item.key, color)"/>
+            <PkColorField v-for="item in overridable" :key="item.key" :label="item.label" :fallback="own[item.key]" :model-value="worn.overrides[item.key] ?? null" @update:model-value="color => setColor(item.key, color)"/>
           </div>
         </div>
       </template>

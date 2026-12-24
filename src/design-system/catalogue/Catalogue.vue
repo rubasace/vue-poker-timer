@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import { PkBadge, PkButton, PkConfirmHost, PkToaster } from '@/design-system'
-import { changes, clearLook } from './look.js'
+import { changes, clearLook, look } from './look.js'
 import ThemeRack from './ThemeRack.vue'
 import Opening from './sections/Opening.vue'
 import Foundations from './sections/Foundations.vue'
@@ -34,7 +34,7 @@ onUnmounted(() => observer.disconnect())
     </nav>
     <div class="cat-bar-theme">
       <template v-if="changes"><PkBadge tone="accent">{{ changes }} changed</PkBadge><PkButton size="sm" variant="ghost" @click="clearLook">Reset</PkButton></template>
-      <ThemeRack/>
+      <ThemeRack v-model="look.theme"/>
     </div>
   </header>
   <main class="cat-main">

@@ -1,10 +1,10 @@
 <script setup>
 /* A count the director changes by one during play: entries, knock-outs, re-entries. The number is big because it gets checked, and the
- * buttons are far apart so a tired thumb does not hit the other one. The field itself takes typing and the arrow keys. */
+ * buttons are far apart so a tired thumb does not hit the other one. The field itself takes typing and the arrow keys, and whole numbers only. */
 import { useId } from 'vue'
 import { NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput, NumberFieldRoot } from 'reka-ui'
 import { Minus, Plus } from '@lucide/vue'
-import { typedNumber } from './number.js'
+import { useTypedNumber } from './number.js'
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -19,13 +19,13 @@ const props = defineProps({
 })
 const model = defineModel({ type: Number, default: 0 })
 const id = useId()
-const typed = typedNumber(() => props.locale)
+const { typed, format } = useTypedNumber({ locale: () => props.locale, whole: () => true, value: () => model.value, shown: () => ({ useGrouping: 'always', maximumFractionDigits: 0 }) })
 </script>
 <template>
   <div class="pk-stepper" :data-disabled="disabled || undefined">
     <label class="pk-stepper-label" :for="id">{{ label }}</label>
     <NumberFieldRoot
-      :id="id" :model-value="model" :min="min" :max="max" :step="step" :disabled="disabled" :locale="locale" disable-wheel-change class="pk-stepper-row" v-bind="typed"
+      :id="id" :model-value="model" :min="min" :max="max" :step="step" :disabled="disabled" :locale="locale" :format-options="format" disable-wheel-change class="pk-stepper-row" v-bind="typed"
       @update:model-value="value => model = Number.isFinite(value) ? value : min"
     >
       <NumberFieldDecrement class="pk-button pk-button--secondary pk-button--lg pk-icon-button" :aria-label="removeLabel || `One less: ${label}`">

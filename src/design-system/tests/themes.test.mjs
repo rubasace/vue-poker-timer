@@ -4,6 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { contrast, parseColor } from '../theme/color.js'
+import { shades } from '../theme/grounds.js'
 import { themes } from '../theme/themes.js'
 
 const css = path => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -76,4 +77,14 @@ test('no class of ours is a PrimeFlex utility, and nothing here uses Prime', () 
   assert.ok(files.length > 50)
   assert.doesNotMatch(text, /primevue|primeflex|primeicons|@primeuix|\bpi pi-/i)
   assert.doesNotMatch(text, /\bpt-/)
+})
+
+test('a gradient counts between its colours, but not across a hard edge', () => {
+  const count = gradient => [shades(gradient).stops.length, shades(gradient).mixes.length]
+  assert.deepEqual(count('linear-gradient(90deg, rgb(0, 0, 0), rgb(255, 255, 255))'), [2, 7])
+  assert.deepEqual(count('linear-gradient(rgb(0, 0, 0) 50%, rgb(255, 255, 255) 50%)'), [2, 0])
+  assert.deepEqual(count('repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 2px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0) 14px)'), [4, 0])
+  assert.deepEqual(count('radial-gradient(circle at 30% 20%, rgb(0, 0, 0) 0%, 30%, rgb(9, 9, 9) 70%)'), [2, 7])
+  assert.match(shades('linear-gradient(to right in hsl longer hue, rgb(255, 0, 0), rgb(0, 0, 255))').mixes[0], /^color-mix\(in hsl longer hue, /)
+  assert.match(shades('linear-gradient(oklch(0.9 0 0), rgb(0, 0, 0))').mixes[0], /in oklab/)
 })

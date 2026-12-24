@@ -5,7 +5,8 @@ import {
   PkButton, PkCard, PkColorField, PkFileField, PkSegmented, PkTextField, overridable, overrideGroups, readLegacyExport, readLegacyStorage, useToast
 } from '@/design-system'
 import DemoStage from '../DemoStage.vue'
-import { clearLook, hard, look, own, setLook } from '../look.js'
+import { clearLook, hard, look, own, wear } from '../look.js'
+import { readLook } from '../readLook.js'
 
 const toast = useToast()
 const count = ({ overrides, background }) => {
@@ -37,10 +38,10 @@ const value = computed({
 })
 
 function bring(found, from) {
-  if (!count(found)) return toast({ title: 'Nothing to bring over', description: `Nobody changed the colours in ${from}, so the theme’s are used.` })
-  const before = { overrides: { ...look.overrides }, background: look.background }
-  setLook(found)
-  toast({ title: `Brought ${count(found)}`, description: `From ${from}. “Use the theme’s colours” drops them.`, tone: 'positive', action: { label: 'Undo', run: () => setLook(before) } })
+  if (!count(found)) return toast({ title: 'Nothing to bring over', description: `Nobody changed the colours in ${from}, so the look stays as it is.` })
+  // A file exported today has the background and no colours: the ones here stay.
+  const { background, overrides } = found
+  wear(Object.keys(overrides).length ? { overrides, background } : { background }, { title: `Brought ${count(found)}`, description: `From ${from}.`, tone: 'positive' })
 }
 const bringSaved = () => bring(readLegacyStorage(localStorage), 'the clock in this browser')
 const example = () => bring({
@@ -50,10 +51,12 @@ const example = () => bring({
 async function open(file) {
   try {
     const data = JSON.parse(await file.text())
-    if (data.look) setLook(data.look)
-    else bring(readLegacyExport(data), file.name)
+    if (!('look' in data)) return bring(readLegacyExport(data), file.name)
+    const found = readLook(data.look)
+    if (!Object.keys(found).length) throw new Error('No look in it')
+    wear(found, { title: 'Look brought over', description: `From ${file.name}.`, tone: 'positive' })
   } catch {
-    toast({ title: 'That file could not be read', description: 'Choose a .json exported from the clock.', tone: 'danger' })
+    toast({ title: 'That file could not be read', description: 'Choose a .json exported from the clock or from here.', tone: 'danger' })
   }
 }
 function save() {
