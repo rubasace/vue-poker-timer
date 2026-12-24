@@ -16,13 +16,18 @@ test('a million is never written like a minute', () => {
   assert.equal(formatChips(1500000, { locale: 'en-GB' }), '1,500,000')
 })
 
-test('a number is read as it was meant, whichever sign it has', () => {
-  for (const [text, locale, number] of [
-    ['12.5', 'es-ES', 12.5], ['12,5', 'es-ES', 12.5], ['12,5', 'en-GB', 12.5], ['12.5', 'en-GB', 12.5],
-    ['1.250', 'es-ES', 1250], ['1,250', 'en-GB', 1250], ['1.250', 'en-GB', 1.25], ['1.250.000', 'en-GB', 1250000],
-    ['1.250,50', 'en-GB', 1250.5], ['1,250.50', 'es-ES', 1250.5], ['€7', 'en-GB', 7], ['-5', 'en-GB', -5], ['1250,5', 'es-ES', 1250.5], ['.5', 'es-ES', 0.5],
-    ['', 'en-GB', null], ['abc', 'en-GB', null]
-  ]) assert.equal(readNumber(text, locale), number, `${text} in ${locale}`)
+test('a number is read as it was meant, whatever the language', () => {
+  for (const [text, number] of [
+    ['12.5', 12.5], ['12,5', 12.5], ['€12.50', 12.5], ['12,50 €', 12.5], ['1250,5', 1250.5], ['.5', 0.5], ['0.125', 0.125], ['0,125', 0.125],
+    ['1.500', 1500], ['1,500', 1500], ['25.000', 25000], ['1 500', 1500], ['1.250.000', 1250000], ['1,250,000', 1250000],
+    ['1.500,50', 1500.5], ['1,500.50', 1500.5], ['1.250.000,5', 1250000.5], ['€7', 7], ['-5', -5], ['0', 0], ['', null], ['abc', null]
+  ]) assert.equal(readNumber(text), number, text)
+})
+
+test('a whole number has no decimals', () => {
+  for (const [text, number] of [
+    ['12.5', 12], ['12,50', 12], ['1.500', 1500], ['1,500.50', 1500], ['1,2500', 12500], ['25,0000', 250000], ['0.125', 0], ['1250', 1250], ['', null]
+  ]) assert.equal(readNumber(text, true), number, text)
 })
 
 test('the clock', () => {

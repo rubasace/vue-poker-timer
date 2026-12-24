@@ -61,13 +61,13 @@ function save(close) {
           <div class="cat-fields">
             <PkNumberField v-model="draft.fee" label="Entry fee" :currency="draft.currency"/>
             <PkNumberField v-model="draft.rake" label="Of which, for the house" :currency="draft.currency"/>
-            <PkNumberField v-model="draft.stack" label="Initial stack" :step="1000"/>
+            <PkNumberField v-model="draft.stack" whole label="Initial stack" :step="1000"/>
             <PkNumberField v-model="draft.guaranteed" label="Guaranteed prize" :currency="draft.currency" :step="50"/>
           </div>
           <PkSwitch v-model="draft.reentry" label="Re-entries" hint="Players out can buy in again"/>
           <div v-if="draft.reentry" class="cat-fields"><PkNumberField v-model="draft.reentryFee" label="Re-entry fee" :currency="draft.currency"/></div>
           <PkSwitch v-model="draft.addon" label="Add-ons" hint="One extra purchase of chips"/>
-          <div v-if="draft.addon" class="cat-fields"><PkNumberField v-model="draft.addonFee" label="Add-on fee" :currency="draft.currency"/><PkNumberField v-model="draft.addonStack" label="Add-on chips" :step="1000"/></div>
+          <div v-if="draft.addon" class="cat-fields"><PkNumberField v-model="draft.addonFee" label="Add-on fee" :currency="draft.currency"/><PkNumberField v-model="draft.addonStack" whole label="Add-on chips" :step="1000"/></div>
         </div>
       </template>
       <template #blinds>

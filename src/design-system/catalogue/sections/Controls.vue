@@ -69,8 +69,8 @@ async function restart() {
       <template #when>Numbers are formatted when you leave them, and step with the arrow keys. The hint gives way to the error, which says what to do.</template>
       <div class="cat-fields">
         <PkTextField v-model="name" label="Tournament name"/><PkTextField label="Series" placeholder="Winter League" hint="Shown above the clock. Leave it empty to hide it."/>
-        <PkNumberField v-model="fee" label="Entry fee" currency="EUR"/><PkNumberField v-model="stack" label="Initial stack" :step="1000"/>
-        <PkNumberField v-model="minutes" label="Level length" unit="min" :min="1"/><PkNumberField label="Guaranteed prize" currency="EUR" error="Enter an amount, or 0 for none."/>
+        <PkNumberField v-model="fee" label="Entry fee" currency="EUR"/><PkNumberField v-model="stack" whole label="Initial stack" :step="1000"/>
+        <PkNumberField v-model="minutes" whole label="Level length" unit="min" :min="1"/><PkNumberField label="Guaranteed prize" currency="EUR" error="Enter an amount, or 0 for none."/>
         <PkTextField model-value="Friday Deepstack" label="Locked" disabled/><PkNumberField :model-value="10" label="Re-entry fee" currency="EUR" disabled hint="Turn re-entries on to set it."/>
       </div>
     </Specimen>
@@ -109,7 +109,7 @@ async function restart() {
       <template #when>A dialog for a task that needs the screen; a sheet on a phone. A confirm only for what cannot be undone: it starts on Cancel and names the action. What can be undone gets a toast with Undo.</template>
       <div class="cat-row"><PkButton @click="open = true">Open a dialog</PkButton><PkButton @click="long = true">One that scrolls</PkButton><PkButton destructive @click="restart">Restart tournament</PkButton></div>
       <PkDialog v-model:open="open" title="Edit level 7" description="Players see the change at once.">
-        <div class="cat-fields"><PkNumberField :model-value="400" label="Small blind" :step="100"/><PkNumberField :model-value="800" label="Big blind" :step="100"/><PkNumberField v-model="minutes" label="Length" unit="min"/><PkSelect v-model="currency" label="Currency" :options="currencies"/></div>
+        <div class="cat-fields"><PkNumberField :model-value="400" whole label="Small blind" :step="100"/><PkNumberField :model-value="800" whole label="Big blind" :step="100"/><PkNumberField v-model="minutes" whole label="Length" unit="min"/><PkSelect v-model="currency" label="Currency" :options="currencies"/></div>
         <template #footer="{ close }"><PkButton @click="close">Cancel</PkButton><PkButton variant="primary" @click="close">Save level</PkButton></template>
       </PkDialog>
       <PkDialog v-model:open="long" title="House rules" size="sm"><p v-for="n in 14" :key="n">{{ n }}. The head stays, the foot stays, and only this part scrolls.</p><template #footer="{ close }"><PkButton variant="primary" @click="close">Understood</PkButton></template></PkDialog>

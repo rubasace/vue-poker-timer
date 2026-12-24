@@ -1,44 +1,59 @@
-/* What a person means by the number they typed. A comma or a point used the way another language uses it is still a decimal sign: 12.5 in
- * Spanish is twelve and a half, not 125. Only a well formed group (1.250, 1,250,000) is read as one. */
-const signs = locale => {
-  const parts = new Intl.NumberFormat(locale, { useGrouping: 'always' }).formatToParts(12345.6)
-  const of = kind => parts.find(({ type }) => type === kind)?.value
-  return { decimal: of('decimal'), group: of('group') }
-}
+/* What a person means by the number they typed, and what a field shows while they type it.
+ *
+ * On screen a number has its thousands apart, in the way of the browser's language; while the field has the focus it has none, so a digit
+ * added or taken off never leaves a sign in the wrong place. What is typed or pasted is read the same in every language: 1.500 and 1,500
+ * are fifteen hundred, 12.5 and 12,5 are twelve and a half. */
+import { computed, nextTick, ref } from 'vue'
 
-/** '12.5', '€1.250,50' or '1,250' to a number; null when there is none in it. */
-export function readNumber(text, locale) {
-  const { decimal } = signs(locale)
+/** '12.5', '€1.250,50' or '1,250' to a number; null when there is none in it. With `whole`, the decimals are dropped. */
+export function readNumber(text, whole = false) {
   const clean = String(text).normalize('NFKC').replace(/[^\d.,-]/g, '')
   if (!/\d/.test(clean)) return null
   const minus = clean.startsWith('-') ? -1 : 1
   const digits = clean.replaceAll('-', '')
-  const [point, comma] = [digits.lastIndexOf('.'), digits.lastIndexOf(',')]
-  let mark = null
-  if (point >= 0 && comma >= 0) mark = point > comma ? '.' : ','          // both: the last one is the decimal
-  else if (point >= 0 || comma >= 0) {
-    const used = point >= 0 ? '.' : ','
-    const grouped = /^\d{1,3}([.,]\d{3})+$/.test(digits)
-    const once = digits.indexOf(used) === digits.lastIndexOf(used)
-    if (once && (used === decimal || !grouped)) mark = used
+  const marks = digits.match(/[.,]/g) ?? []
+  const at = Math.max(digits.lastIndexOf('.'), digits.lastIndexOf(','))
+  let decimal = false
+  if (new Set(marks).size === 2) decimal = true            // both signs: the last one is the decimal
+  else if (marks.length === 1) {
+    const grouped = /^[1-9]\d{0,2}[.,]\d{3}$/.test(digits)
+    // A chip count has no thousandths: three digits or more after the sign are part of it (1,2500 is a 0 added to 1,250).
+    decimal = !grouped && !(whole && /^[1-9]\d*[.,]\d{3,}$/.test(digits))
   }
-  const at = mark ? digits.lastIndexOf(mark) : digits.length
-  return minus * Number(`${digits.slice(0, at).replace(/\D/g, '') || 0}.${digits.slice(at).replace(/\D/g, '') || 0}`)
+  const [units, rest] = decimal ? [digits.slice(0, at), digits.slice(at + 1)] : [digits, '']
+  return minus * Number(`${units.replace(/\D/g, '') || 0}.${whole ? 0 : rest || 0}`) || 0
 }
 
-/** Listeners for whatever contains a Reka number input: they rewrite what was typed, before Reka reads it, as this language writes it.
- *  Digits of other scripts are left to Reka, which knows them. */
-export function typedNumber(locale) {
-  const rewrite = event => {
-    const input = event.target
-    if (!(input instanceof HTMLInputElement) || /[^\P{Nd}0-9]/u.test(input.value)) return
-    const number = readNumber(input.value, locale())
-    if (number !== null) input.value = new Intl.NumberFormat(locale(), { useGrouping: false, maximumFractionDigits: 10 }).format(number)
+/** For the root of a Reka number field: `typed` are listeners to bind on it, `format` its format options. The arguments are getters:
+ *  `shown` is the format while nobody is typing. Digits of other scripts are left to Reka, which knows them. */
+export function useTypedNumber({ locale, whole, shown, value }) {
+  const typing = ref(false)
+  const plain = () => ({ useGrouping: false, maximumFractionDigits: whole() ? 0 : 2 })
+  const cents = () => shown().style === 'currency' && !Number.isInteger(value() ?? 0)
+  const format = computed(() => typing.value ? { ...plain(), ...cents() && { minimumFractionDigits: 2 } } : shown())
+
+  /* Before Reka reads the text, it is written the one way Reka cannot take for something else. */
+  function rewrite({ currentTarget }) {
+    const input = currentTarget.querySelector('input')
+    if (!typing.value || /[^\P{Nd}0-9]/u.test(input.value)) return
+    const number = readNumber(input.value, whole())
+    if (number !== null) input.value = new Intl.NumberFormat(locale(), plain()).format(number)
   }
-  return {
+  const typed = {
+    async onFocusin({ target }) {
+      if (!(target instanceof HTMLInputElement)) return
+      const all = target.value && target.selectionStart === 0 && target.selectionEnd === target.value.length
+      typing.value = true
+      await nextTick()
+      if (all) target.select()   // the text has just changed, and the selection went with it
+    },
     onBlurCapture: rewrite,
+    onFocusout: () => typing.value = false,   // comes after blur, when Reka has read it
     onKeydownCapture: event => /^(Enter|Arrow(Up|Down)|Page(Up|Down))$/.test(event.key) && rewrite(event),
+    // A button beside the number acts before the field loses the focus.
+    onPointerdownCapture: event => event.target instanceof HTMLInputElement || rewrite(event),
     // Reka refuses a sign it does not expect here, without a word, and the digits after it are then read as something else.
     onBeforeinputCapture: event => event.data && !/\p{L}/u.test(event.data) && event.stopPropagation()
   }
+  return { typed, format }
 }

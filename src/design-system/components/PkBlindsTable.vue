@@ -142,12 +142,12 @@ async function place() {
         <template v-if="!row.level.break">
           <div v-for="[key, title] in columns" :key="key" class="pk-blinds-cell" role="cell" :data-title="title">
             <span v-if="readonly" class="pk-blinds-text">{{ formatChips(row.level[key]) }}</span>
-            <PkNumberField v-else hide-label :label="`${title}, ${name(row)}`" :model-value="row.level[key] ?? 0" :step="100" @update:model-value="value => set(i, key, value)"/>
+            <PkNumberField v-else whole hide-label :label="`${title}, ${name(row)}`" :model-value="row.level[key] ?? 0" :step="100" @update:model-value="value => set(i, key, value)"/>
           </div>
         </template>
         <div class="pk-blinds-cell pk-blinds-cell--minutes" role="cell" data-title="Minutes">
           <span v-if="readonly" class="pk-blinds-text">{{ row.level.minutes }}</span>
-          <PkNumberField v-else hide-label :label="`Minutes, ${name(row)}`" :model-value="row.level.minutes" :min="1" @update:model-value="value => set(i, 'minutes', value ?? 1)"/>
+          <PkNumberField v-else whole hide-label :label="`Minutes, ${name(row)}`" :model-value="row.level.minutes" :min="1" @update:model-value="value => set(i, 'minutes', value ?? 1)"/>
         </div>
         <div v-if="!readonly" class="pk-blinds-remove" role="cell"><PkIconButton :icon="Trash2" :label="`Remove ${name(row)}`" size="sm" destructive @click="remove(i)"/></div>
       </div>
