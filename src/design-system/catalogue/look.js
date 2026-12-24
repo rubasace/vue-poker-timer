@@ -42,17 +42,13 @@ export function ownColors(theme) {
 export const own = computed(() => ownColors(look.theme))
 
 const toast = useToast()
-const undos = []
-/** Wears another look, whole or in part, and offers to go back: it may be an hour of somebody's work. */
+let withdraw = () => {}
+// An Undo goes back to a whole look, so it would take with it whatever was picked since: the next change is the end of it.
+watch(look, () => withdraw(), { deep: true, flush: 'sync' })
+/** Wears another look, whole or in part, and offers to go back until the look changes again: it may be an hour of somebody's work. */
 export function wear(next, notice) {
   const before = { theme: look.theme, overrides: { ...look.overrides }, background: look.background }
   Object.assign(look, next)
-  const it = {}
-  it.dismiss = toast({ ...notice, action: { label: 'Undo', run: () => {
-    Object.assign(look, before)
-    // Those after it changed what has just been taken back.
-    undos.splice(undos.indexOf(it)).slice(1).forEach(later => later.dismiss())
-  } } })
-  undos.push(it)
+  withdraw = toast({ ...notice, action: { label: 'Undo', run: () => Object.assign(look, before) } })
 }
 export const clearLook = () => wear({ overrides: {}, background: null }, { title: 'Back to the theme’s colours' })
