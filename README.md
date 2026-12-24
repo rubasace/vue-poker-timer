@@ -38,3 +38,9 @@ page, never part of `npm run build`: see it with `npm run dev`, at `/internal/de
 ```sh
 npm run test:design-system
 ```
+
+### Run the Unit Tests
+
+```sh
+npm test
+```

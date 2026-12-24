@@ -40,7 +40,7 @@ function exportTournamentDetails() {
       ...selectedExportableData.value.includes(liveActions) ? entriesStore.$state : {}
     },
     timerStatus: {
-      ...selectedExportableData.value.includes(timerStatus) ? timerStore.$state : {}
+      ...selectedExportableData.value.includes(timerStatus) ? timerStore.exportStatus() : {}
     },
     theme: {
       ...selectedExportableData.value.includes(customization) ? customizationStore.$state : {}
@@ -76,7 +76,7 @@ function importTournamentDetails(event) {
         entriesStore.$patch(data?.liveActions);
       }
       if (selectedExportableData.value.includes(timerStatus)) {
-        timerStore.$patch(data?.timerStatus);
+        timerStore.importStatus(data?.timerStatus);
       }
       if (selectedExportableData.value.includes(customization)) {
         customizationStore.$patch(data?.theme);
