@@ -10,7 +10,7 @@
     "build:internal": "vite build --config vite.internal.config.js",
     "preview:internal": "vite preview --config vite.internal.config.js --open /internal/design-system.html",
     "test:design-system": "node --test src/design-system/tests/legacy.test.mjs src/design-system/tests/themes.test.mjs src/design-system/tests/pieces.test.mjs",
-    "test": "vitest run"
+    "test": "vitest run --exclude 'src/design-system/tests/**' && npm run test:design-system"
   },
   "dependencies": {
     "@fontsource-variable/azeret-mono": "^5.1.0",
