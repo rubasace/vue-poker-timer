@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chipWorth, clockState, formatChips, formatClock } from '../clock/format.js'
 import { readNumber } from '../components/number.js'
+import { onTop, push } from '../components/toast.js'
 
 test('what a chip is worth comes from the planned length', () => {
   assert.deepEqual([5, 20, 60, 61, 90, 300, 301].map(minutes => chipWorth(minutes * 60)), [60, 60, 60, 300, 300, 300, 900])
@@ -34,4 +35,19 @@ test('the clock', () => {
   assert.equal(formatClock(4268), '1:11:08')
   assert.equal(clockState({ seconds: 48, onBreak: true }), 'urgent')
   assert.equal(clockState({ seconds: 48, paused: true }), 'paused')
+})
+
+test('the newest notice is always seen, and no Undo or error is lost', () => {
+  const list = []
+  const say = (id, more) => push(list, { id, ...more })
+  const undo = { action: {} }
+  const seen = () => onTop(list).map(toast => toast.id)
+  for (const id of [1, 2, 3]) say(id, undo)
+  say('saved')
+  assert.deepEqual(seen(), [2, 3, 'saved'])
+  say('error', { tone: 'danger' })
+  assert.deepEqual(seen(), [2, 3, 'error'])
+  for (const id of [4, 5, 6, 7, 8, 9]) say(id, undo)
+  assert.deepEqual(seen(), ['error', 8, 9])
+  assert.deepEqual(list.map(toast => toast.id), [1, 2, 3, 'error', 4, 5, 6, 7, 8, 9])
 })
