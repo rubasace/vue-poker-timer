@@ -29,6 +29,12 @@ async function enter({ target, relatedTarget }) {
 function leave({ relatedTarget }) {
   if (!list.value?.$el.contains(relatedTarget)) unfolded.value = false
 }
+/* Once: a double click still finds the button while the notice leaves. */
+function act(toast) {
+  if (toast.used) return
+  toast.used = true
+  toast.action.run()
+}
 /* The one with the focus is going. Whoever uses the keyboard stays with the others, and after the last one goes back to where they were;
  * left alone, the focus would fall on the page, or on the frame of the dialog. */
 function close(toast) {
@@ -52,7 +58,7 @@ function close(toast) {
         <ToastTitle class="pk-toast-title">{{ toast.title }}</ToastTitle>
         <ToastDescription v-if="toast.description" class="pk-toast-description">{{ toast.description }}</ToastDescription>
       </div>
-      <ToastAction v-if="toast.action" class="pk-button pk-button--secondary pk-button--sm" :alt-text="toast.action.label" @click="toast.action.run()">{{ toast.action.label }}</ToastAction>
+      <ToastAction v-if="toast.action" class="pk-button pk-button--secondary pk-button--sm" :alt-text="toast.action.label" @click="act(toast)">{{ toast.action.label }}</ToastAction>
       <ToastClose class="pk-button pk-button--ghost pk-button--sm pk-icon-button" aria-label="Dismiss"><X aria-hidden="true"/></ToastClose>
     </ToastRoot>
     <Teleport :to="topDock ?? 'body'"><ToastViewport ref="list" class="pk-toaster" @focusin="enter" @focusout="leave">
