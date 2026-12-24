@@ -8,6 +8,7 @@ import { GripVertical, Trash2 } from '@lucide/vue'
 import PkBadge from './PkBadge.vue'
 import PkIconButton from './PkIconButton.vue'
 import PkNumberField from './PkNumberField.vue'
+import { changed } from './removals.js'
 import { formatChips } from '../clock/format.js'
 
 defineProps({ readonly: Boolean })
@@ -15,7 +16,7 @@ defineProps({ readonly: Boolean })
 const levels = defineModel({ type: Array, required: true })
 /** The index of the level being played (timerStore.levelIndex). If that very row is removed, the one that takes its place becomes it. */
 const current = defineModel('current', { type: Number, default: -1 })
-/** { level, index, current }: what went, from where, and what `current` was. Enough to put it back. */
+/** { level, index, current }: what went, from where, and what `current` was, before it goes. useLevelUndo takes it and offers the Undo. */
 const emit = defineEmits(['remove'])
 const root = ref(null)
 const dragging = ref(null)
@@ -30,7 +31,7 @@ const rows = computed(() => {
 const name = row => row.number ? `Level ${row.number}` : 'Break'
 const columns = [['smallBlind', 'Small blind'], ['bigBlind', 'Big blind'], ['ante', 'Ante']]
 
-const set = (index, field, value) => levels.value = levels.value.map((level, i) => i === index ? { ...level, [field]: value ?? 0 } : level)
+const set = (index, field, value) => levels.value = levels.value.map((level, i) => i === index ? changed(level, { [field]: value ?? 0 }) : level)
 
 function move(from, to) {
   if (to < 0 || to >= levels.value.length || from === to) return false

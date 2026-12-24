@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { Coffee, Plus, Settings, Smartphone, Trash2, UserMinus } from '@lucide/vue'
-import { PkBlindsTable, PkButton, PkCard, PkStat, PkStepper, formatChips, useConfirm, useToast } from '@/design-system'
+import { PkBlindsTable, PkButton, PkCard, PkStat, PkStepper, formatChips, useConfirm, useLevelUndo, useToast } from '@/design-system'
 import SettingsDemo from '../SettingsDemo.vue'
 import Specimen from '../Specimen.vue'
 
@@ -28,15 +28,7 @@ function addLevel() {
   const big = [...levels.value].reverse().find(level => !level.break)?.bigBlind ?? 100
   add({ smallBlind: big, bigBlind: big * 2, ante: big * 2 })
 }
-function removed({ level, index, current: before }) {
-  toast({
-    title: level.break ? 'Break removed' : 'Level removed',
-    action: { label: 'Undo', run: () => {
-      levels.value = levels.value.toSpliced(index, 0, level)
-      current.value = index === before ? index : current.value >= index ? current.value + 1 : current.value
-    } }
-  })
-}
+const offerUndo = useLevelUndo(levels, current)
 async function clear() {
   if (await confirm({ title: 'Clear the structure?', description: `${levels.value.length} levels and breaks are removed.`, action: 'Clear', destructive: true })) levels.value = []
 }
@@ -52,7 +44,7 @@ async function clear() {
     </PkCard>
     <Specimen name="PkBlindsTable" code="<PkBlindsTable v-model=&quot;levels&quot; v-model:current=&quot;levelIndex&quot; @remove=&quot;offerUndo&quot;/>">
       <template #when>The structure. Every cell is a field. Drag a row by its grip, or focus the grip and use the arrow keys. The level being played stays the one marked, wherever the rows go.</template>
-      <PkBlindsTable v-model="levels" v-model:current="current" @remove="removed"/>
+      <PkBlindsTable v-model="levels" v-model:current="current" @remove="offerUndo"/>
       <div class="cat-row"><PkButton variant="tonal" :icon="Plus" @click="addLevel">Add level</PkButton><PkButton :icon="Coffee" @click="add({ break: true, minutes: 15 })">Add break</PkButton><PkButton variant="ghost" destructive :icon="Trash2" :disabled="!levels.length" @click="clear">Clear</PkButton></div>
       <h4 class="cat-h4">Read only</h4>
       <PkBlindsTable v-if="levels.length" :model-value="levels.slice(0, 5)" :current="current" readonly/>

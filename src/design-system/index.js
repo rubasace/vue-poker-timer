@@ -38,6 +38,7 @@ export { default as PkStat } from './clock/PkStat.vue'
 
 export { useConfirm } from './components/confirm.js'
 export { useToast } from './components/toast.js'
+export { useLevelUndo } from './components/undo.js'
 export { clockState, formatChips, formatClock, formatMoney, formatTime } from './clock/format.js'
 
 export { defaultTheme, themes } from './theme/themes.js'

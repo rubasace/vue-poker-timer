@@ -1,10 +1,10 @@
 <script setup>
 /* The settings of the clock, whole, made with these components: an example of a long form in tabs. It works on a copy, and nothing changes until
  * Save. The real dialog is designed apart; no field here touches the app. */
-import { computed, reactive, ref, toRaw, watch } from 'vue'
+import { computed, reactive, ref, toRaw, toRef, watch } from 'vue'
 import { Coffee, Download, Plus } from '@lucide/vue'
 import {
-  PkBlindsTable, PkButton, PkCheckbox, PkColorField, PkDialog, PkFileField, PkNumberField, PkSelect, PkSwitch, PkTabs, PkTextField, overridable, useToast
+  PkBlindsTable, PkButton, PkCheckbox, PkColorField, PkDialog, PkFileField, PkNumberField, PkSelect, PkSwitch, PkTabs, PkTextField, overridable, useLevelUndo, useToast
 } from '@/design-system'
 import ThemeRack from './ThemeRack.vue'
 import { look, own } from './look.js'
@@ -31,15 +31,7 @@ function add(level) {
   const last = [...draft.levels].reverse().find(item => !item.break)?.bigBlind ?? 100
   draft.levels = [...draft.levels, { id: `new-${++made}`, ...level ?? { smallBlind: last, bigBlind: last * 2, ante: last * 2, minutes: 20 } }]
 }
-function removed({ level, index, current }) {
-  toast({
-    title: level.break ? 'Break removed' : 'Level removed',
-    action: { label: 'Undo', run: () => {
-      draft.levels = draft.levels.toSpliced(index, 0, level)
-      draft.current = index === current ? index : draft.current >= index ? draft.current + 1 : draft.current
-    } }
-  })
-}
+const offerUndo = useLevelUndo(toRef(draft, 'levels'), toRef(draft, 'current'), { while: open })
 const setColor = (key, color) => color ? look.overrides[key] = color : delete look.overrides[key]
 function save(close) {
   if (wrong.value) return tab.value = 'details'
@@ -71,7 +63,7 @@ function save(close) {
         </div>
       </template>
       <template #blinds>
-        <PkBlindsTable v-model="draft.levels" v-model:current="draft.current" @remove="removed"/>
+        <PkBlindsTable v-model="draft.levels" v-model:current="draft.current" @remove="offerUndo"/>
         <div class="cat-row cat-form-actions"><PkButton variant="tonal" :icon="Plus" @click="add()">Add level</PkButton><PkButton :icon="Coffee" @click="add({ break: true, minutes: 15 })">Add break</PkButton></div>
       </template>
       <template #look>
