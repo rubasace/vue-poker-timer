@@ -1,11 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chipWorth, clockState, formatChips, formatClock } from '../clock/format.js'
+import { chipWorth, clockState, formatChips, formatClock, mostLeft } from '../clock/format.js'
 import { readNumber } from '../components/number.js'
 import { onTop, push } from '../components/toast.js'
 
 test('what a chip is worth comes from the planned length', () => {
   assert.deepEqual([5, 20, 60, 61, 90, 300, 301].map(minutes => chipWorth(minutes * 60)), [60, 60, 60, 300, 300, 300, 900])
+})
+
+test('time taken back takes its chips, and the next level starts with its own', () => {
+  const run = steps => steps.map(([seconds, added = 0, duration = 1200]) => ({ seconds, added, duration }))
+    .reduce(({ most, before }, now) => ({ most: before ? mostLeft(most, now, before) : now.seconds, before: now }), {}).most
+  assert.equal(run([[1200], [1260], [1259], [1258]]), 1260, 'added past the plan, and running')
+  assert.equal(run([[1200], [1260], [1259], [1199]]), 1200, 'taken back')
+  assert.equal(run([[1200], [1260, 60], [1200, 0]]), 1200)
+  assert.equal(run([[1190], [1250, 60], [1249, 60], [1189, 0]]), 1189, 'taken back, saying so')
+  assert.equal(run([[1200], [1320], [1319], [1200]]), 1200, 'the next level')
+  assert.equal(run([[1200], [1320], [400], [1199]]), 1199, 'the next level, seen a second late')
+  assert.equal(run([[1200], [1320], [0], [599, 0, 600]]), 599)
 })
 
 test('a million is never written like a minute', () => {

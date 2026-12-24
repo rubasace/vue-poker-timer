@@ -50,3 +50,13 @@ export function chipWorth(duration) {
 export function clockState({ seconds, paused, onBreak, urgentAt = 60 }) {
   return paused ? 'paused' : seconds <= urgentAt ? 'urgent' : onBreak ? 'break' : 'running'
 }
+
+/** The most seconds the level has had left while on screen, for whoever does not say how many were `added`: past the plan, they need
+ *  chips too. It starts again when the level does, and time taken back takes its chips with it. */
+export function mostLeft(most, now, before) {
+  const step = now.seconds - before.seconds
+  // Ten minutes more at once is not time added: it is another level.
+  if (now.seconds === now.duration || now.duration !== before.duration || now.added !== before.added || before.seconds <= 0 || step > 600) return now.seconds
+  // Half a minute less at once is not the clock running.
+  return Math.max(step <= -30 ? most + step : most, now.seconds)
+}

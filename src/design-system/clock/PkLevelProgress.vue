@@ -6,7 +6,7 @@
  * What a chip is worth comes from the planned length alone, so adding time adds chips and never changes the ones there. When it is not a
  * minute, it says so beside the piles. */
 import { computed, ref, watch } from 'vue'
-import { chipWorth, clockState, speakClock } from './format.js'
+import { chipWorth, clockState, mostLeft, speakClock } from './format.js'
 
 const props = defineProps({
   /** Seconds left, and the seconds the level was planned to last. */
@@ -21,9 +21,8 @@ const props = defineProps({
 })
 const state = computed(() => clockState(props))
 const most = ref(props.seconds)
-// Back at exactly the plan: a level has just started.
-watch(() => [props.seconds, props.duration], ([seconds, duration], [, before]) =>
-  most.value = seconds === duration || duration !== before ? seconds : Math.max(most.value, seconds))
+const now = () => ({ seconds: props.seconds, duration: props.duration, added: props.added })
+watch(now, (is, was) => most.value = mostLeft(most.value, is, was))
 
 const total = computed(() => Math.max(props.duration + Math.max(0, props.added), most.value, props.seconds, 60))
 const worth = computed(() => chipWorth(props.duration))
