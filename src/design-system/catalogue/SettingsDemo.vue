@@ -7,7 +7,7 @@ import {
   PkBlindsTable, PkButton, PkCheckbox, PkColorField, PkDialog, PkFileField, PkNumberField, PkSelect, PkSwitch, PkTabs, PkTextField, overridable, useLevelUndo, useToast
 } from '@/design-system'
 import ThemeRack from './ThemeRack.vue'
-import { look, own } from './look.js'
+import { look, ownColors } from './look.js'
 
 const open = defineModel('open', { type: Boolean, default: false })
 const toast = useToast()
@@ -24,7 +24,13 @@ const saved = {
   levels, current: 7, sounds: { level: 'two-bells.mp3', break: '', minute: 'knock.wav' }, parts: ['details', 'blinds', 'look']
 }
 const draft = reactive({})
-watch(open, now => now && Object.assign(draft, structuredClone(toRaw(saved))), { immediate: true })
+const worn = reactive({ theme: look.theme, overrides: {} })
+const own = computed(() => ownColors(worn.theme))
+watch(open, now => {
+  if (!now) return
+  Object.assign(draft, structuredClone(toRaw(saved)))
+  Object.assign(worn, { theme: look.theme, overrides: { ...look.overrides } })
+}, { immediate: true })
 const wrong = computed(() => draft.name?.trim() ? '' : 'Give the tournament a name.')
 let made = 0
 function add(level) {
@@ -32,10 +38,11 @@ function add(level) {
   draft.levels = [...draft.levels, { id: `new-${++made}`, ...level ?? { smallBlind: last, bigBlind: last * 2, ante: last * 2, minutes: 20 } }]
 }
 const offerUndo = useLevelUndo(toRef(draft, 'levels'), toRef(draft, 'current'), { while: open })
-const setColor = (key, color) => color ? look.overrides[key] = color : delete look.overrides[key]
+const setColor = (key, color) => color ? worn.overrides[key] = color : delete worn.overrides[key]
 function save(close) {
   if (wrong.value) return tab.value = 'details'
   Object.assign(saved, structuredClone(toRaw({ ...draft, levels: draft.levels.map(toRaw), sounds: toRaw(draft.sounds), parts: [...draft.parts] })))
+  Object.assign(look, { theme: worn.theme, overrides: { ...worn.overrides } })
   close()
   toast({ title: 'Settings saved', tone: 'positive' })
 }
@@ -68,9 +75,9 @@ function save(close) {
       </template>
       <template #look>
         <div class="cat-form">
-          <div class="cat-stack"><h3 class="cat-h4">Theme</h3><ThemeRack/></div>
+          <div class="cat-stack"><h3 class="cat-h4">Theme</h3><ThemeRack v-model="worn.theme"/></div>
           <div class="cat-fields">
-            <PkColorField v-for="item in overridable" :key="item.key" :label="item.label" :fallback="own[item.key]" :model-value="look.overrides[item.key] ?? null" @update:model-value="color => setColor(item.key, color)"/>
+            <PkColorField v-for="item in overridable" :key="item.key" :label="item.label" :fallback="own[item.key]" :model-value="worn.overrides[item.key] ?? null" @update:model-value="color => setColor(item.key, color)"/>
           </div>
         </div>
       </template>
