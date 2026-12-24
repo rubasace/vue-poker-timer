@@ -1,16 +1,10 @@
 <script setup>
 
-import {computed, watch} from "vue";
+import {computed} from "vue";
 import {useTimerStore} from "@/stores/timerStore.js";
-import {useLeaderStore} from "@/stores/leaderStore.js";
-import {useCustomizationStore} from "@/stores/customizationStore.js";
-import {useTournamentInfoStore} from "@/stores/tournamentInfoStore.js";
+import {useClockSounds} from "@/composables/useClockSounds.js";
 
 const timerStore = useTimerStore();
-const leaderStore = useLeaderStore()
-const customizationStore = useCustomizationStore()
-const tournamentInfoStore = useTournamentInfoStore()
-
 
 const toggleIcon = computed(() => {
   if (timerStore.active) {
@@ -20,36 +14,7 @@ const toggleIcon = computed(() => {
   }
 })
 
-const levelTimer = computed(() => {
-  return timerStore.levelTimer
-})
-
-function playSound(audio) {
-  if (!audio) {
-    return
-  }
-  audio.play()
-  setTimeout(() => {
-    audio.pause();
-    audio.currentTime = 0;
-  }, 5000);
-}
-
-watch(levelTimer, (newVal) => {
-  if (!leaderStore.isLeaderTab) {
-    return
-  }
-  if (newVal === 0) {
-    if (tournamentInfoStore.currentLevel.break || tournamentInfoStore.next?.break) {
-      playSound(customizationStore.newBreakAudio);
-    } else {
-      playSound(customizationStore.newLevelAudio);
-    }
-  }
-  if (newVal === 60) {
-    playSound(customizationStore.oneMinuteAudio);
-  }
-})
+useClockSounds()
 
 </script>
 <template>

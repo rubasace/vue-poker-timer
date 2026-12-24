@@ -1,15 +1,37 @@
 import {defineStore} from 'pinia'
-import {useLocalStorage} from '@vueuse/core'
-import {computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, watch} from 'vue'
+import {computed, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef} from 'vue'
 import {useTournamentInfoStore} from "@/stores/tournamentInfoStore.js"
-import {useLeaderStore} from "@/stores/leaderStore.js";
 import {extractClockParts, formatClockValue} from "@/util/formatUtils.js";
+import * as clock from "@/util/clock.js";
+import {exclusively, readJson} from "@/util/crossTab.js";
+
+const KEY = 'vue-poker-timer-clock'
+
+// Keys of the previous version. They are read once and left alone: another tab may still need them.
+const readOldStatus = () => ({
+    levelIndex: readJson(localStorage, 'vue-poker-timer-level-index'),
+    levelTimer: readJson(localStorage, 'vue-poker-timer-level-timer'),
+    tournamentStartTime: readJson(localStorage, 'vue-poker-timer-tournament-start-time'),
+    active: readJson(localStorage, 'vue-poker-timer-tournament-start-time')
+})
 
 export const useTimerStore = defineStore('timerStore', () => {
-    const levelIndex = useLocalStorage('vue-poker-timer-level-index', 0)
-    const levelTimer = useLocalStorage('vue-poker-timer-level-timer', -1)
-    const tournamentStartTime = useLocalStorage('vue-poker-timer-tournament-start-time', 0)
-    const active = useLocalStorage('vue-poker-timer-tournament-start-time', false)
+    // Not part of the public state: localStorage holds the truth, these are what this tab knows of it
+    const saved = shallowRef(null)
+    const now = ref(Date.now())
+    let savedJson = null
+
+    const levels = () => useTournamentInfoStore().levels
+
+    const state = computed(() => saved.value
+        ? clock.settle(saved.value, levels(), now.value)
+        : clock.fromStatus({}, levels(), now.value))
+
+    const levelIndex = computed(() => state.value.levelIndex)
+    const levelTimer = computed(() => clock.secondsAt(state.value, now.value))
+    const tournamentStartTime = computed(() => state.value.startTime)
+    const active = computed(() => state.value.running)
+    const dueCues = computed(() => clock.dueCues(state.value, now.value))
 
     const clockValue = computed(() => {
         return formatClockValue(levelTimer.value)
@@ -19,92 +41,88 @@ export const useTimerStore = defineStore('timerStore', () => {
         return extractClockParts(levelTimer.value)
     });
 
-    let timer = null
-
-    const leaderStore = useLeaderStore()
-    const runCountDownTimer = () => {
-
-        timer = setTimeout(() => {
-            if (leaderStore.isLeaderTab) {
-                if (active.value) {
-                    levelTimer.value -= 1
-                }
-                if (levelTimer.value < 0) {
-                    levelTimer.value = 0
-                    nextTick(() => incrementLevel())
-                }
-                runCountDownTimer()
-            } else {
-                runCountDownTimer()
-            }
-
-        }, 1000)
+    const write = (newState) => {
+        savedJson = JSON.stringify(newState)
+        localStorage.setItem(KEY, savedJson)
+        saved.value = newState
     }
 
-
-    const reduceLevel = () => {
-        levelIndex.value--
-        if (levelIndex.value < 0) {
-            nextTick(() => (levelIndex.value = 0))
-        }
-    }
-
-    const incrementLevel = () => {
-        const tournamentInfoStore = useTournamentInfoStore()
-        if (levelIndex.value >= tournamentInfoStore.levels.length - 1) {
+    const read = () => {
+        now.value = Date.now()
+        const json = localStorage.getItem(KEY)
+        if (json !== null && json === savedJson) {
             return
         }
-        levelIndex.value++
-    }
-
-    const addSeconds = (seconds) => {
-        levelTimer.value += seconds
-    }
-
-    const reduceSeconds = (seconds) => {
-        levelTimer.value =  Math.max(levelTimer.value - seconds, 0)
-    }
-
-    const toggle = () => {
-        active.value = !active.value
-        if (active.value) {
-            if (!tournamentStartTime.value) {
-                tournamentStartTime.value = Date.now()
-            }
+        const stored = readJson(localStorage, KEY)
+        if (stored) {
+            savedJson = json
+            saved.value = stored
+        } else {
+            write(clock.fromStatus(readOldStatus(), levels(), now.value))
         }
     }
 
-    function setStartTime() {
-        tournamentStartTime.value = Date.now()
-    }
-
-    function calculateLevelSeconds() {
-        return 60 * (useTournamentInfoStore().currentLevel?.minutes ?? 0)
-    }
-
-    const resetStore = () => {
-        levelIndex.value = 0
-        levelTimer.value = -1
-        tournamentStartTime.value = 0
-        active.value = false
-    }
-
-    watch(levelIndex, () => {
-        levelTimer.value = calculateLevelSeconds()
+    // Every change starts from what is saved at that moment, one tab at a time
+    const update = (change = state => state) => exclusively(KEY, () => {
+        read()
+        const newState = change(clock.settle(saved.value, levels(), now.value), now.value)
+        if (newState !== saved.value) {
+            write(newState)
+        }
     })
+
+    const tick = () => {
+        read()
+        if (state.value !== saved.value) {
+            update()
+        }
+    }
+
+    const reduceLevel = () => update((state, now) => clock.changeLevel(state, levels(), -1, now))
+
+    const incrementLevel = () => update((state, now) => clock.changeLevel(state, levels(), 1, now))
+
+    const addSeconds = (seconds) => update((state, now) => clock.adjust(state, seconds, now))
+
+    const reduceSeconds = (seconds) => addSeconds(-seconds)
+
+    const toggle = () => update(clock.toggle)
+
+    const setStartTime = () => update((state, now) => ({...state, startTime: now}))
+
+    const resetStore = () => update((state, now) => clock.fromStatus({}, levels(), now))
+
+    /** The clock in the format of the exported files. */
+    const exportStatus = () => ({
+        levelIndex: levelIndex.value,
+        levelTimer: levelTimer.value,
+        tournamentStartTime: tournamentStartTime.value,
+        active: active.value
+    })
+
+    const importStatus = (status) => {
+        if (status && Object.keys(status).length > 0) {
+            update((state, now) => clock.fromStatus({...exportStatus(), ...status}, levels(), now))
+        }
+    }
+
+    let interval = null
+    let worker = null
+
+    onBeforeMount(read)
 
     onMounted(() => {
-        runCountDownTimer()
-    })
-
-    onBeforeMount(() => {
-        if (levelTimer.value === -1) {
-            levelTimer.value = calculateLevelSeconds()
-        }
+        window.addEventListener('storage', tick)
+        interval = setInterval(tick, 100)
+        // Keeps the sounds on time while the page is hidden. The time shown doesn't depend on it.
+        worker = new Worker(new URL('../util/tickWorker.js', import.meta.url))
+        worker.onmessage = tick
     })
 
     onBeforeUnmount(() => {
-        clearTimeout(timer)
+        window.removeEventListener('storage', tick)
+        clearInterval(interval)
+        worker?.terminate()
     })
 
     return {
@@ -112,6 +130,7 @@ export const useTimerStore = defineStore('timerStore', () => {
         levelTimer,
         tournamentStartTime,
         active,
+        dueCues,
         clockValue,
         clockParts,
         reduceLevel,
@@ -120,6 +139,8 @@ export const useTimerStore = defineStore('timerStore', () => {
         reduceSeconds,
         toggle,
         setStartTime,
-        resetStore
+        resetStore,
+        exportStatus,
+        importStatus
     }
 })

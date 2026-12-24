@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/azeret-mono": "^5.1.0",
@@ -26,6 +27,7 @@
     "sass": "^1.79.4",
     "vite": "^5.3.1",
     "vite-plugin-pwa": "^0.20.5",
-    "vite-plugin-vue-devtools": "^7.3.1"
+    "vite-plugin-vue-devtools": "^7.3.1",
+    "vitest": "^2.1.9"
   }
 }

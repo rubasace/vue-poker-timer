@@ -29,3 +29,9 @@ npm run dev
 ```sh
 npm run build
 ```
+
+### Run the Unit Tests
+
+```sh
+npm test
+```
