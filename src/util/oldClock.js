@@ -1,39 +1,19 @@
-import {fromStatus, remainingAt, settle} from "@/util/clock.js";
+import {fromStatus} from "@/util/clock.js";
 
 /**
- * A tab that is still on the previous version keeps writing its own keys. The state copied from them
- * remembers what it copied (`copied`: those values and when), until a tournament is started here.
+ * A tab that is still on the previous version keeps writing its own keys. While the clock copied from
+ * them isn't running, the state remembers what was copied (`copied`), to notice a later use of the old one.
+ * Once it runs here, the old keys no longer count.
  */
 
-export const copyOldClock = (status, levels, now) => ({
-    ...fromStatus(status, levels, now),
-    copied: {...status, at: now}
-})
+export const unlinkIfRunning = (state) =>
+    state.running && state.copied ? {...state, copied: null} : state
 
-/** What an action leaves: a tournament started here no longer depends on the old keys. */
-export const dropCopyOnceStarted = (state) =>
-    state.copied && state.startTime ? {...state, copied: null} : state
+export const copyOldClock = (status, levels, now) =>
+    unlinkIfRunning({...fromStatus(status, levels, now), copied: status})
 
-const isBefore = (a, aNow, b, bNow) =>
-    a.levelIndex < b.levelIndex ||
-    (a.levelIndex === b.levelIndex && remainingAt(a, aNow) > remainingAt(b, bNow))
-
-/**
- * Whether somebody used the old clock after it was copied. A running one also changes when nobody
- * touches it: it moves forward, on time or late. That must not replace this clock, which is on time.
- */
-export function oldClockUsed(state, status, levels, now) {
-    const {copied} = state
-    if (!copied || ['levelIndex', 'levelTimer', 'active'].every(key => status[key] === copied[key])) {
-        return false
-    }
-    if (!status.levelIndex && status.tournamentStartTime === 0) {
-        return false // Never started: nothing to lose
-    }
-    if (copied.active !== true || status.active !== true) {
-        return true
-    }
-    const before = fromStatus(copied, levels, copied.at)
-    const current = fromStatus(status, levels, now)
-    return isBefore(current, now, before, copied.at) || isBefore(settle(before, levels, now), now, current, now)
-}
+/** Whether the old clock has been used since it was copied. One that was never started doesn't count. */
+export const oldClockUsed = ({copied}, status) =>
+    Boolean(copied) &&
+    ['levelIndex', 'levelTimer', 'active'].some(key => status[key] !== copied[key]) &&
+    (status.levelIndex > 0 || status.tournamentStartTime !== 0)

@@ -14,8 +14,9 @@ export const exclusively = async (name, fn) =>
 
 // A claim is trusted once it has survived this long, so that every tab has seen it
 const SETTLE_MS = 150
-// The claim of a tab that was closed expires. Longer than anything that runs under it.
-const LEASE_MS = 2500
+// The claim of a tab that was closed expires. Longer than anything that runs under it, even with the
+// slowed-down timers of a hidden tab.
+const LEASE_MS = 5000
 
 /**
  * Web Locks only exist in secure contexts, not on plain http in a LAN. This does the same for short

@@ -14,28 +14,29 @@ afterEach(() => {
     vi.unstubAllGlobals()
 })
 
-it('ticks from the worker only', () => {
+it('ticks from the page until the worker answers, then only from the worker', () => {
     const tick = vi.fn()
     const stop = startTicker(tick)
-    vi.advanceTimersByTime(1000)
-    expect(tick).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(300)
+    expect(tick).toHaveBeenCalledTimes(3)
     worker.onmessage()
-    expect(tick).toHaveBeenCalledTimes(1)
+    expect(tick).toHaveBeenCalledTimes(4)
+    vi.advanceTimersByTime(1000)
+    expect(tick).toHaveBeenCalledTimes(4)
     stop()
     expect(worker.terminate).toHaveBeenCalled()
 })
 
 it.each([
-    ['fails to load', () => {}, () => { worker.onerror(); worker.onerror() }],
-    ['cannot be created', () => vi.stubGlobal('Worker', class { constructor() { throw new Error() } }), () => {}]
-])('ticks from the page when the worker %s', (_, before, after) => {
+    ['never answers', () => {}],
+    ['cannot be created', () => vi.stubGlobal('Worker', class { constructor() { throw new Error() } })]
+])('keeps ticking from the page when the worker %s', (_, before) => {
     before()
     const tick = vi.fn()
     const stop = startTicker(tick)
-    after()
-    vi.advanceTimersByTime(1000)
-    expect(tick).toHaveBeenCalledTimes(10)
+    vi.advanceTimersByTime(60_000)
+    expect(tick).toHaveBeenCalledTimes(600)
     stop()
     vi.advanceTimersByTime(1000)
-    expect(tick).toHaveBeenCalledTimes(10)
+    expect(tick).toHaveBeenCalledTimes(600)
 })

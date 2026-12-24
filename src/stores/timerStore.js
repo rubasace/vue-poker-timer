@@ -4,7 +4,7 @@ import {useTournamentInfoStore} from "@/stores/tournamentInfoStore.js"
 import {extractClockParts, formatClockValue} from "@/util/formatUtils.js";
 import * as clock from "@/util/clock.js";
 import {exclusively, readJson} from "@/util/crossTab.js";
-import {copyOldClock, dropCopyOnceStarted, oldClockUsed} from "@/util/oldClock.js";
+import {copyOldClock, oldClockUsed, unlinkIfRunning} from "@/util/oldClock.js";
 import {startTicker} from "@/util/ticker.js";
 
 const KEY = 'vue-poker-timer-clock'
@@ -14,7 +14,7 @@ const readOldStatus = () => ({
     levelIndex: readJson(localStorage, 'vue-poker-timer-level-index'),
     levelTimer: readJson(localStorage, 'vue-poker-timer-level-timer'),
     tournamentStartTime: readJson(localStorage, 'vue-poker-timer-tournament-start-time'),
-    active: readJson(localStorage, 'vue-poker-timer-tournament-start-time')
+    active: readJson(localStorage, 'vue-poker-timer-tournament-start-time') === true
 })
 
 export const useTimerStore = defineStore('timerStore', () => {
@@ -70,16 +70,27 @@ export const useTimerStore = defineStore('timerStore', () => {
         const settled = clock.settle(saved.value, levels(), now.value)
         const newState = change(settled, now.value)
         if (newState !== saved.value) {
-            write(newState === settled ? newState : dropCopyOnceStarted(newState))
+            write(unlinkIfRunning(newState))
         }
     })
 
     // A tournament may have been started in a tab of the previous version after its clock was copied
+    const adoptOldClock = (state, now) => {
+        const oldStatus = readOldStatus()
+        return oldClockUsed(state, oldStatus) ? copyOldClock(oldStatus, levels(), now) : state
+    }
+
+    // Finding such a tournament replaces the action, which was meant for the idle clock on screen
+    const act = (action) => update((state, now) => {
+        const adopted = adoptOldClock(state, now)
+        return adopted === state ? action(state, now) : adopted
+    })
+
     const load = () => {
         read()
-        const oldStatus = readOldStatus()
-        if (oldClockUsed(saved.value, oldStatus, levels(), now.value)) {
-            write(copyOldClock(oldStatus, levels(), now.value))
+        const state = adoptOldClock(saved.value, now.value)
+        if (state !== saved.value) {
+            write(state)
         }
     }
 
@@ -90,15 +101,15 @@ export const useTimerStore = defineStore('timerStore', () => {
         }
     }
 
-    const reduceLevel = () => update((state, now) => clock.changeLevel(state, levels(), -1, now))
+    const reduceLevel = () => act((state, now) => clock.changeLevel(state, levels(), -1, now))
 
-    const incrementLevel = () => update((state, now) => clock.changeLevel(state, levels(), 1, now))
+    const incrementLevel = () => act((state, now) => clock.changeLevel(state, levels(), 1, now))
 
-    const addSeconds = (seconds) => update((state, now) => clock.adjust(state, seconds, now))
+    const addSeconds = (seconds) => act((state, now) => clock.adjust(state, seconds, now))
 
     const reduceSeconds = (seconds) => addSeconds(-seconds)
 
-    const toggle = () => update(clock.toggle)
+    const toggle = () => act(clock.toggle)
 
     const setStartTime = () => update((state, now) => ({...state, startTime: now}))
 
