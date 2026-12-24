@@ -41,10 +41,12 @@ onUnmounted(() => clearInterval(timer))
     </Specimen>
 
     <Specimen name="PkClockDigits" flush code="<PkClockDigits :seconds=&quot;4268&quot; :paused=&quot;false&quot; :on-break=&quot;false&quot; :urgent-at=&quot;60&quot;/>">
-      <template #when>The time alone. The first flips between 18:31 and 21:28 to show that nothing around a digit moves. The second can be adjusted: hover it, or reach it with Tab.</template>
+      <template #when>The time alone. The first flips between 18:31 and 21:28 to show that nothing around a digit moves. The second can be adjusted: hover it, or reach it with Tab. Without <code>hours</code> a long level reads 83:22. With <code>steady</code> the digits keep their colour, for a screen that shows the state around them.</template>
       <div class="cat-clocks">
         <PkStage class="cat-clock-frame cat-clock-frame--low"><PkClockDigits class="cat-inset" :seconds="fixed"/></PkStage>
         <PkStage class="cat-clock-frame cat-clock-frame--low"><PkClockDigits class="cat-inset" :seconds="4268" adjustable/></PkStage>
+        <PkStage class="cat-clock-frame cat-clock-frame--low"><PkClockDigits class="cat-inset" :seconds="5002" :hours="false"/></PkStage>
+        <PkStage class="cat-clock-frame cat-clock-frame--low"><PkClockDigits class="cat-inset" :seconds="48" steady/></PkStage>
       </div>
     </Specimen>
 
@@ -69,12 +71,13 @@ onUnmounted(() => clearInterval(timer))
     </Specimen>
 
     <Specimen name="PkBlinds" flush code="<PkBlinds :small=&quot;400&quot; :big=&quot;800&quot; :ante=&quot;800&quot;/>">
-      <template #when>In full, on one line, at any size. Set <code>compact-from</code> to write 1M from an amount up.</template>
+      <template #when>In full, on one line, at any size. Set <code>compact-from</code> to write 1M from an amount up; blinds are never rounded. With <code>inline</code> there are no labels above and the ante stays attached, for right under the clock.</template>
       <PkStage class="cat-blinds-frame"><div class="cat-blinds-in">
         <PkBlinds :small="400" :big="800" :ante="800"/>
         <PkBlinds :small="1000000" :big="2000000" :ante="2000000"/>
         <PkBlinds :small="1000000" :big="2000000" :ante="2000000" :compact-from="1000000"/>
         <PkBlinds :small="25" :big="50"/>
+        <PkBlinds inline align="start" :small="600" :big="1200" :ante="1200"/>
       </div></PkStage>
     </Specimen>
 

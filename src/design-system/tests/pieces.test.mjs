@@ -13,6 +13,7 @@ test('a million is never written like a minute', () => {
   assert.equal(short(150000, 'en-GB'), '150K')
   assert.equal(short(1500000, 'en-US'), '1.5M')
   assert.match(short(1500000, 'es-ES'), /^1,5\sM$/)
+  assert.equal(formatChips(1250000, { compactFrom: 1000, digits: 3, locale: 'en-GB' }), '1.25M', 'blinds are never rounded')
   assert.equal(formatChips(1500000, { locale: 'en-GB' }), '1,500,000')
 })
 
@@ -27,6 +28,7 @@ test('a number is read as it was meant, whichever sign it has', () => {
 
 test('the clock', () => {
   assert.equal(formatClock(4268), '1:11:08')
+  assert.equal(formatClock(5002, { hours: false }), '83:22')
   assert.equal(clockState({ seconds: 48, onBreak: true }), 'urgent')
   assert.equal(clockState({ seconds: 48, paused: true }), 'paused')
 })

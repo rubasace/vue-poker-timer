@@ -6,9 +6,12 @@ export function clockParts(seconds) {
   return { hours: Math.floor(total / 3600), minutes: Math.floor(total / 60) % 60, seconds: total % 60 }
 }
 
-/** 1066 to '17:46'; 4268 to '1:11:08'. */
-export function formatClock(seconds) {
-  const { hours, minutes, seconds: rest } = clockParts(seconds)
+/** 1066 to '17:46'; 4268 to '1:11:08', or to '71:08' without `hours`, the way many card rooms write it. */
+export function formatClock(seconds, { hours: withHours = true } = {}) {
+  const parts = clockParts(seconds)
+  const hours = withHours ? parts.hours : 0
+  const minutes = withHours ? parts.minutes : parts.minutes + parts.hours * 60
+  const rest = parts.seconds
   const two = n => String(n).padStart(2, '0')
   return `${hours ? `${hours}:` : ''}${two(minutes)}:${two(rest)}`
 }
@@ -20,13 +23,14 @@ export function speakClock(seconds) {
   return words.join(' ') || '0 seconds'
 }
 
-/** Chips, grouped the way the reader's language does it: every digit up to `compactFrom`, then 1.5M. In full by default: the screen has room, and nobody has to work it out. */
-export function formatChips(value, { compactFrom = Infinity, locale } = {}) {
+/** Chips, grouped the way the reader's language does it: every digit up to `compactFrom`, then 1.5M. In full by default: the screen has room, and nobody has to work it out.
+ *  `digits` is how many decimals a short one keeps: 1 for an average, 3 for blinds, which must never be rounded. */
+export function formatChips(value, { compactFrom = Infinity, digits = 1, locale } = {}) {
   if (typeof value === 'string') return value
   const amount = Number(value) || 0
   if (amount < compactFrom) return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: 'always' }).format(amount)
   // British English writes a million as 'm', which on a clock is a minute.
-  return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).formatToParts(amount)
+  return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: digits }).formatToParts(amount)
     .map(({ type, value: part }) => type === 'compact' && /^[mk]$/.test(part) ? part.toUpperCase() : part).join('')
 }
 

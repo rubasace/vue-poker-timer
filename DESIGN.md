@@ -16,6 +16,9 @@ The catalogue is an internal page. It is not in the clock's build, so it never r
 | `npm run build:internal` | Builds every internal page into `dist-internal/`, at the same addresses, without the service worker: a folder to serve privately |
 | `npm run preview:internal` | Serves that folder on this machine |
 
+The other page there is `/internal/timer-concept.html`, a first concept of the new clock screen (`src/timer-concept`): these pieces on the real
+stores, with sections to choose and place. It is a proposal, and nothing here depends on it.
+
 To add an internal page, put its `.html` in `internal/`, with its script as `/src/…`. Nothing else has to know.
 
 ## The idea: a clock made of chips
@@ -89,7 +92,7 @@ or a stick beside it.
 1. Pick a chip: a body, an inlay and two spots. If its body is a new hue, add a palette to `tokens/raw.css`.
 2. Copy `themes/hundred.css` to `themes/<id>.css`, change the selector to `[data-pk-theme="<id>"]`, and set every role it sets. Any role in
    `tokens/roles.css` may be set too.
-3. Import it in `styles.css` and list it in `theme/themes.js`. The picker in the catalogue also wants its number, in `ThemeRack.vue`.
+3. Import it in `styles.css` and list it in `theme/themes.js`. `PkThemePicker` also wants its number.
 4. Run `npm run test:design-system`. It fails on a missing role, an unknown one, or any pair under WCAG AA, and a last minute too like the running clock. `PK_REPORT=1` prints the ratios.
 5. Look at all four states in the catalogue. The last minute must stand out from the running clock without its plate.
 
@@ -156,11 +159,15 @@ they may need one: `hardToRead` tells.
 | Group | `PkCard` | A card in a card |
 | Show a state in a word | `PkBadge` | |
 | Set a colour, a sound, a file | `PkColorField`, `PkFileField` | |
+| Choose a theme | `PkThemePicker` | |
 | Edit the structure | `PkBlindsTable`, with `v-model:current` so the level being played stays the same one when rows move | |
 
 On the stage, all inside a `PkStage`, which needs a size: `PkClock` (title, state, `PkClockDigits`, `PkLevelProgress`), `PkBlinds`,
 `PkNextLevel`, `PkNextBreak`, `PkStat`, `PkEventTitle`, `PkBackAt` for a break, `PkClockControls` for the director, and `PkFit` for any other
 line that must fit. They take props, send events and know nothing of the stores.
+
+For a screen that keeps the blinds right under the time and shows the state around the digits, `PkBlinds` has `inline` (one line, the ante
+attached) and `PkClockDigits` has `steady` (the digits keep their colour) and `:hours="false"` (83:22). Blinds written short are never rounded.
 
 The chips need two numbers besides the time left: `duration`, the seconds the level was planned to last, and `added`, the seconds given to it
 since. What a chip is worth comes from the plan alone (a minute up to an hour, then five, then fifteen, and it says so beside the piles), so
