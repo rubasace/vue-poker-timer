@@ -14,7 +14,7 @@ const props = defineProps({
   compactFrom: { type: Number, default: Infinity },
   locale: { type: String, default: undefined }
 })
-const chips = value => formatChips(value, { ...props, digits: 3 })
+const chips = value => formatChips(value, { ...props, exact: true })
 const note = computed(() => [props.ante && `ante ${chips(props.ante)}`, props.minutes && `${props.minutes} min`].filter(Boolean).join(', '))
 const value = computed(() => props.last ? 'Last level' : `${chips(props.small)} / ${chips(props.big)}`)
 </script>

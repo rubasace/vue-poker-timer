@@ -1,7 +1,7 @@
 <script setup>
 /* The blinds being played (or, on a break, the next ones) and the ante. In full, however long: 1,000,000 / 2,000,000 gets narrower, then smaller, and stays on one
  * line. `compactFrom` writes 1M instead, from the amount given.
- * `inline` is one line without labels above, the ante attached and quieter: 400 / 800 ante 800. `lead` is a word before it: 'Next'. */
+ * `inline` is one line without labels above, the ante attached and quieter: 400 / 800 ante 800. `lead` is a word before it, 'Next', and `tail` one after: 'after the break'. */
 import { computed } from 'vue'
 import PkFit from './PkFit.vue'
 import { formatChips } from './format.js'
@@ -12,18 +12,19 @@ const props = defineProps({
   ante: { type: [Number, String], default: 0 },
   inline: Boolean,
   lead: { type: String, default: '' },
+  tail: { type: String, default: '' },
   align: { type: String, default: 'center' },
   /** On a break these are the next ones: 'Level 8 blinds'. */
   label: { type: String, default: 'Blinds' },
   compactFrom: { type: Number, default: Infinity },
   locale: { type: String, default: undefined }
 })
-const chips = value => formatChips(value, { ...props, digits: 3 })
+const chips = value => formatChips(value, { ...props, exact: true })
 const blinds = computed(() => `${chips(props.small)} / ${chips(props.big)}`)
 </script>
 <template>
   <p v-if="inline" class="pk-blinds pk-blinds--inline pk-blinds-value">
-    <PkFit :text="`${lead} ${blinds} ${ante ? `ante ${chips(ante)}` : ''}`" :align="align"><span v-if="lead" class="pk-blinds-word">{{ lead }}&nbsp;</span>{{ chips(small) }}<span class="pk-blinds-slash"> / </span>{{ chips(big) }}<span v-if="ante" class="pk-blinds-ante">&nbsp;<span class="pk-blinds-word">ante&nbsp;</span>{{ chips(ante) }}</span></PkFit>
+    <PkFit :text="`${lead} ${blinds} ${ante ? `ante ${chips(ante)}` : ''} ${tail}`" :align="align"><span v-if="lead" class="pk-blinds-word">{{ lead }}&nbsp;</span>{{ chips(small) }}<span class="pk-blinds-slash"> / </span>{{ chips(big) }}<span v-if="ante" class="pk-blinds-ante">&nbsp;<span class="pk-blinds-word">ante&nbsp;</span>{{ chips(ante) }}</span><span v-if="tail" class="pk-blinds-word pk-blinds-tail">&nbsp;{{ tail }}</span></PkFit>
   </p>
   <dl v-else class="pk-blinds" :class="{ 'pk-blinds--no-ante': !ante }">
     <div class="pk-blinds-part">

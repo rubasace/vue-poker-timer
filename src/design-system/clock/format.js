@@ -24,14 +24,20 @@ export function speakClock(seconds) {
 }
 
 /** Chips, grouped the way the reader's language does it: every digit up to `compactFrom`, then 1.5M. In full by default: the screen has room, and nobody has to work it out.
- *  `digits` is how many decimals a short one keeps: 1 for an average, 3 for blinds, which must never be rounded. */
-export function formatChips(value, { compactFrom = Infinity, digits = 1, locale } = {}) {
+ *  The letters are K and M in every language, as on any poker clock: '50 mil' is twice as long, and a lower-case m is a minute. Only the
+ *  decimal sign is the reader's. Short is rounded to one decimal; with `exact`, for blinds, it is only short when nothing is lost: 1.25M, 1,125K. */
+export function formatChips(value, { compactFrom = Infinity, exact = false, locale } = {}) {
   if (typeof value === 'string') return value
   const amount = Number(value) || 0
-  if (amount < compactFrom) return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: 'always' }).format(amount)
-  // British English writes a million as 'm', which on a clock is a minute.
-  return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: digits }).formatToParts(amount)
-    .map(({ type, value: part }) => type === 'compact' && /^[mk]$/.test(part) ? part.toUpperCase() : part).join('')
+  const write = (number, digits) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits, useGrouping: 'always' }).format(number)
+  if (amount >= compactFrom) {
+    for (const [unit, letter] of [[1e6, 'M'], [1e3, 'K']]) {
+      const short = amount / unit
+      // 999,960 is 1M, not 1,000K.
+      if (exact ? short >= 1 && Number.isInteger(amount * 100 / unit) : Math.round(short * (unit === 1e6 ? 1000 : 10)) / (unit === 1e6 ? 1000 : 10) >= 1) return write(short, exact ? 2 : 1) + letter
+    }
+  }
+  return write(amount, 2)
 }
 
 /** 1280 to '€1,280', the way the reader's language writes it. No cents unless there are some. */
