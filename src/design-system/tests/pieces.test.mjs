@@ -41,6 +41,13 @@ test('a number is read as it was meant, whatever the language', () => {
   ]) assert.equal(readNumber(text), number, text)
 })
 
+test('digits added to the amount a field shows leave its decimal sign alone', () => {
+  assert.equal(readNumber('12.505', false, true), 12.505)
+  assert.equal(readNumber('12,505', false, true), 12.505)
+  assert.equal(readNumber('1,500.50', false, true), 1500.5)
+  assert.equal(readNumber('12.505'), 12505)
+})
+
 test('a whole number has no decimals', () => {
   for (const [text, number] of [
     ['12.5', 12], ['12,50', 12], ['1.500', 1500], ['1,500.50', 1500], ['1,2500', 12500], ['25,0000', 250000], ['0.125', 0], ['1250', 1250], ['', null]

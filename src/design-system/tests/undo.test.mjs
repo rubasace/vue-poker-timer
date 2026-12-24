@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { effectScope, ref } from 'vue'
+import { toasts } from '../components/toast.js'
+import { useLevelUndo } from '../components/undo.js'
 import { changed, trackRemovals } from '../components/removals.js'
 
 const table = (names, current = -1) => {
@@ -62,4 +65,22 @@ test('an Undo works once, and not at all when the draft is gone', () => {
   t.forget()
   late()
   assert.equal(t.order(), 'BC')
+})
+
+test('clearing the structure withdraws the Undos waiting, and the next ones work', () => {
+  const [a, b] = [{ id: 1 }, { id: 2 }]
+  const [levels, current, standing] = [ref([a, b]), ref(0), ref(true)]
+  const offerUndo = effectScope().run(() => useLevelUndo(levels, current, { while: standing }))
+  offerUndo({ level: a, index: 0, current: 0 })
+  standing.value = false
+  levels.value = []
+  standing.value = true
+  assert.deepEqual(toasts.map(toast => toast.open), [false])
+  toasts[0].action.run()
+  assert.equal(levels.value.length, 0)
+  levels.value = [b]
+  offerUndo({ level: b, index: 0, current: 0 })
+  levels.value = []
+  toasts[1].action.run()
+  assert.equal(levels.value.length, 1)
 })

@@ -35,15 +35,33 @@ function act(toast) {
   toast.used = true
   toast.action.run()
 }
-/* The one with the focus is going. Whoever uses the keyboard stays with the others, and after the last one goes back to where they were;
- * left alone, the focus would fall on the page, or on the frame of the dialog. */
+function back() {
+  const el = list.value.$el
+  const to = from?.isConnected && from !== document.body ? from : el.closest('.pk-dialog')
+  if (to) to.focus()
+  else document.activeElement.blur()
+}
+/* Escape is for the notices while the focus is in them, never for the dialog they are drawn in: it would close, draft and all. On one of
+ * them it takes it away, which is Reka's doing; either way the focus goes back. */
+let escaping = false
+function escape(event) {
+  if (event.target.closest('.pk-toast')) {
+    escaping = true
+    setTimeout(() => escaping = false)
+    return
+  }
+  event.stopPropagation()
+  back()
+}
+/* The one with the focus is going. Whoever closes it with its button stays with the others, and after the last one goes back to where they
+ * were; left alone, the focus would fall on the page, or on the frame of the dialog. */
 function close(toast) {
   const el = list.value?.$el
   const active = document.activeElement
   dismiss(toast.id)
   if (!el?.contains(active)) return
-  if (toasts.some(other => other.open) && byKeyboard(active)) el.focus()
-  else if (from?.isConnected) from.focus()
+  if (!escaping && toasts.some(other => other.open) && byKeyboard(active)) el.focus()
+  else back()
 }
 </script>
 <template>
@@ -61,7 +79,7 @@ function close(toast) {
       <ToastAction v-if="toast.action" class="pk-button pk-button--secondary pk-button--sm" :alt-text="toast.action.label" @click="act(toast)">{{ toast.action.label }}</ToastAction>
       <ToastClose class="pk-button pk-button--ghost pk-button--sm pk-icon-button" aria-label="Dismiss"><X aria-hidden="true"/></ToastClose>
     </ToastRoot>
-    <Teleport :to="topDock ?? 'body'"><ToastViewport ref="list" class="pk-toaster" @focusin="enter" @focusout="leave">
+    <Teleport :to="topDock ?? 'body'"><ToastViewport ref="list" class="pk-toaster" @focusin="enter" @focusout="leave" @keydown.esc.capture="escape">
       <li v-if="folded" class="pk-toaster-more"><button type="button" class="pk-button pk-button--secondary pk-button--sm" tabindex="-1" @click="list.$el.focus()">{{ folded }} more</button></li>
     </ToastViewport></Teleport>
   </ToastProvider>

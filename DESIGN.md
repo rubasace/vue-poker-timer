@@ -189,7 +189,7 @@ has an Undo waits its turn behind a count, with its time stopped. Menus, dialogs
 The hard behaviours (focus trap and return, typing to find an option, arrow keys, spin buttons) are Reka UI's, a Vue library without a
 look of its own. A form dialog opens on its first field, a confirm on Cancel. In a stepper Tab goes from number to number and the arrows
 change it; the two buttons are for the pointer. F8 goes to the notices and
-opens the ones folded; the focus goes back when there are none left. While a dialog is open they are drawn inside it, so their Undo can be reached.
+opens the ones folded; Escape there goes back to where the focus was, and never closes the dialog under them. While a dialog is open they are drawn inside it, so their Undo can be reached.
 
 With reduced motion nothing travels, the chips step instead of shortening, and colours still fade. On a touch screen controls grow to 40-56px.
 

@@ -28,9 +28,13 @@ function addLevel() {
   const big = [...levels.value].reverse().find(level => !level.break)?.bigBlind ?? 100
   add({ smallBlind: big, bigBlind: big * 2, ante: big * 2 })
 }
-const offerUndo = useLevelUndo(levels, current)
+const standing = ref(true)
+const offerUndo = useLevelUndo(levels, current, { while: standing })
 async function clear() {
-  if (await confirm({ title: 'Clear the structure?', description: `${levels.value.length} levels and breaks are removed.`, action: 'Clear', destructive: true })) levels.value = []
+  if (!await confirm({ title: 'Clear the structure?', description: `${levels.value.length} levels and breaks are removed.`, action: 'Clear', destructive: true })) return
+  standing.value = false   // and with it the Undos of what was removed one by one
+  levels.value = []
+  standing.value = true
 }
 </script>
 <template>
