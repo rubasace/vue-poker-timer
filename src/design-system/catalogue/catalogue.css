@@ -16,13 +16,6 @@ code { font-family: var(--pk-font-code); font-size: .88em; overflow-wrap: anywhe
 .cat-nav-link[aria-current] { color: var(--pk-ink); background: var(--pk-press); }
 :is(.cat-brand, .cat-nav-link, .cat-code, .cat-details summary):focus-visible { outline: var(--pk-focus-ring); outline-offset: -2px; border-radius: var(--pk-radius-md); }
 .cat-bar-theme { display: flex; align-items: center; gap: var(--pk-space-2); flex: none; }
-.cat-rack { display: flex; gap: 4px; }
-.cat-rack-chip { position: relative; display: grid; padding: 4px; border: 0; border-radius: 50%; background: none; cursor: pointer; transition: translate var(--pk-spring-dur) var(--pk-spring); }
-.cat-rack-chip .pk-chip { font-size: 40px; }
-.cat-rack-chip:hover { translate: 0 -2px; }
-.cat-rack-chip[data-state="checked"] { box-shadow: inset 0 0 0 2px var(--pk-ink); }
-.cat-rack-chip:focus-visible { outline: var(--pk-focus-ring); outline-offset: 2px; }
-.cat-rack-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .cat-main { padding: 0 clamp(16px, 3vw, 56px); }
 .cat-section { max-width: 1560px; margin: 0 auto; padding-block: clamp(56px, 7vw, 104px); }
@@ -133,7 +126,7 @@ code { font-family: var(--pk-font-code); font-size: .88em; overflow-wrap: anywhe
 .cat-under--center { justify-content: center; }
 .cat-clocks--one { grid-template-columns: minmax(0, 1fr) !important; }
 .cat-clock-frame--controls { aspect-ratio: 16 / 6.6; min-height: 230px; }
-.cat-blinds-frame { height: 560px; }
+.cat-blinds-frame { height: 640px; }
 .cat-blinds-in { position: absolute; inset: 0; display: grid; align-content: space-evenly; padding-inline: 32px; }
 .cat-blinds-frame, .cat-facts { --pk-u: 1cqw; }
 .cat-blinds-frame { --pk-stage-blinds: clamp(2rem, 6.4cqw, 4rem); --pk-stage-label: clamp(.9375rem, 2.2cqw, 1.375rem); }
@@ -157,8 +150,6 @@ code { font-family: var(--pk-font-code); font-size: .88em; overflow-wrap: anywhe
 }
 @media (max-width: 640px) {
   .cat-brand-what { display: none; }
-  .cat-rack-chip { padding: 3px; }
-  .cat-rack-chip .pk-chip { font-size: 36px; }
   .cat-bar-theme > .pk-badge { display: none; }
   .cat-opening > .cat-stage { height: 620px; max-height: none; }
   .cat-opening-controls { gap: var(--pk-space-3); }

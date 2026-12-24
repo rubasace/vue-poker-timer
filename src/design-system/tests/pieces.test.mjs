@@ -25,7 +25,11 @@ test('a million is never written like a minute', () => {
   assert.equal(short(1500000, 'en-GB'), '1.5M')
   assert.equal(short(150000, 'en-GB'), '150K')
   assert.equal(short(1500000, 'en-US'), '1.5M')
-  assert.match(short(1500000, 'es-ES'), /^1,5\sM$/)
+  assert.equal(short(1500000, 'es-ES'), '1,5M', 'the letters are the same everywhere')
+  assert.equal(short(50000, 'es-ES'), '50K')
+  assert.equal(short(999960, 'en-GB'), '1M')
+  const exact = value => formatChips(value, { compactFrom: 1000, exact: true, locale: 'en-GB' })
+  assert.deepEqual([1250000, 1125000, 12500, 12345, 500].map(exact), ['1.25M', '1,125K', '12.5K', '12,345', '500'], 'blinds are never rounded')
   assert.equal(formatChips(1500000, { locale: 'en-GB' }), '1,500,000')
 })
 
@@ -52,6 +56,7 @@ test('a whole number has no decimals', () => {
 
 test('the clock', () => {
   assert.equal(formatClock(4268), '1:11:08')
+  assert.equal(formatClock(5002, { hours: false }), '83:22')
   assert.equal(clockState({ seconds: 48, onBreak: true }), 'urgent')
   assert.equal(clockState({ seconds: 48, paused: true }), 'paused')
 })

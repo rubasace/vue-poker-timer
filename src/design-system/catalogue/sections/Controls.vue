@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { Pause, Play, Plus, RotateCcw, Settings, SkipForward, Trash2, Volume2 } from '@lucide/vue'
 import {
-  PkBadge, PkButton, PkCard, PkCheckbox, PkColorField, PkDialog, PkFileField, PkIconButton, PkNumberField, PkSegmented, PkSelect, PkSpinner, PkStepper, PkSwitch, PkTabs, PkTextField,
+  PkBadge, PkButton, PkCard, PkCheckbox, PkColorField, PkDialog, PkFileField, PkIconButton, PkNumberField, PkSegmented, PkSelect, PkSpinner, PkStepper, PkSwitch, PkTabs, PkTextField, PkThemePicker,
   PkTooltip, useConfirm, useToast
 } from '@/design-system'
 import { contrast } from '../../theme/color.js'
@@ -96,6 +96,11 @@ async function restart() {
     <Specimen name="PkSegmented" code="<PkSegmented v-model=&quot;speed&quot; label=&quot;Speed&quot; :options=&quot;speeds&quot;/>">
       <template #when>Two to four short choices, all worth seeing.</template>
       <div class="cat-fields"><PkSegmented v-model="speed" show-label label="Speed" :options="[{ value: 'regular', label: 'Regular' }, { value: 'turbo', label: 'Turbo' }, { value: 'hyper', label: 'Hyper' }]"/><PkSegmented show-label label="Players at a table" model-value="9" :options="[{ value: '6', label: '6' }, { value: '9', label: '9' }, { value: '10', label: '10', disabled: true }]"/></div>
+    </Specimen>
+
+    <Specimen name="PkThemePicker" code="<PkThemePicker v-model=&quot;look.theme&quot;/>">
+      <template #when>The themes, as the chips they are. Arrow keys go through them. This one changes the whole page.</template>
+      <PkThemePicker v-model="look.theme"/>
     </Specimen>
 
     <Specimen name="PkTabs" code="<PkTabs v-model=&quot;tab&quot; label=&quot;Settings&quot; :tabs=&quot;tabs&quot;><template #details>…</template></PkTabs>">

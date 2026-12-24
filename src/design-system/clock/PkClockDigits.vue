@@ -12,11 +12,15 @@ const props = defineProps({
   paused: Boolean,
   onBreak: Boolean,
   urgentAt: { type: Number, default: 60 },
+  /** Over an hour, 1:23:22; without it 83:22, which keeps four big digits. */
+  hours: { type: Boolean, default: true },
+  /** The digits keep their own colour whatever the state: for a screen that shows the state around them. */
+  steady: Boolean,
   adjustable: Boolean,
   align: { type: String, default: 'start' }
 })
 const emit = defineEmits(['adjust'])
-const text = computed(() => formatClock(props.seconds))
+const text = computed(() => formatClock(props.seconds, props))
 const state = computed(() => clockState(props))
 const parts = computed(() => {
   const words = text.value.split(':')
@@ -24,9 +28,10 @@ const parts = computed(() => {
   return words.map((digits, i) => ({ digits, unit: units[i][0], step: units[i][1] }))
 })
 const canReduce = step => props.seconds >= step || (step < 3600 && clockParts(props.seconds).hours > 0)
+const look = computed(() => props.steady ? 'steady' : state.value)
 </script>
 <template>
-  <div class="pk-clock-digits" :class="[`pk-clock-digits--${state}`, { 'pk-clock-digits--on-break': onBreak, 'pk-clock-digits--adjustable': adjustable }]" role="timer" :aria-label="`${speakClock(seconds)} left${paused ? ', paused' : ''}`">
+  <div class="pk-clock-digits" :class="[`pk-clock-digits--${look}`, { 'pk-clock-digits--on-break': onBreak && !steady, 'pk-clock-digits--adjustable': adjustable }]" role="timer" :aria-label="`${speakClock(seconds)} left${paused ? ', paused' : ''}`">
     <PkFit :text="text" :align="align">
       <template v-for="(part, p) in parts" :key="part.unit">
         <span v-if="p" class="pk-clock-colon" aria-hidden="true">:</span>
