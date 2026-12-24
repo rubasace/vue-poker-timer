@@ -1,29 +1,30 @@
-/* Nickel: the red 5. The room is oxblood, so nothing on it can warn in red: the last minute is butter. */
-[data-pt-theme="nickel"] {
+/* Nickel: the red 5. The room is oxblood, so nothing on it can warn in red, and butter is too close to the
+ * inlay's own near-white: the last minute is flame. */
+[data-pk-theme="nickel"] {
   color-scheme: dark;
-  --pt-canvas: var(--pt-red-900);
-  --pt-surface: var(--pt-red-850);
-  --pt-surface-raised: var(--pt-red-800);
-  --pt-surface-sunken: var(--pt-red-950);
-  --pt-ink: var(--pt-red-50);
-  --pt-ink-muted: var(--pt-red-300);
-  --pt-line: var(--pt-red-700);
-  --pt-line-strong: var(--pt-red-500);
-  --pt-accent: var(--pt-spot-sky);
-  --pt-on-accent: var(--pt-red-950);
-  --pt-positive: var(--pt-spot-mint);
-  --pt-on-positive: var(--pt-red-950);
-  --pt-warning: var(--pt-spot-butter);
-  --pt-on-warning: var(--pt-red-950);
-  --pt-danger: var(--pt-spot-rose);
-  --pt-on-danger: var(--pt-red-950);
-  --pt-state-break: var(--pt-spot-mint);
-  --pt-on-state-break: var(--pt-red-950);
-  --pt-state-urgent: var(--pt-spot-butter);
-  --pt-on-state-urgent: var(--pt-red-950);
-  --pt-progress: var(--pt-spot-sky);
-  --pt-chip-body: var(--pt-red-body);
-  --pt-chip-spot: var(--pt-red-50);
-  --pt-chip-spot-alt: var(--pt-spot-sky);
-  --pt-shadow-rgb: 18 0 3;
+  --pk-canvas: var(--pk-red-900);
+  --pk-surface: var(--pk-red-850);
+  --pk-surface-raised: var(--pk-red-800);
+  --pk-surface-sunken: var(--pk-red-950);
+  --pk-ink: var(--pk-red-50);
+  --pk-ink-muted: var(--pk-red-300);
+  --pk-line: var(--pk-red-700);
+  --pk-line-strong: var(--pk-red-500);
+  --pk-accent: var(--pk-spot-sky);
+  --pk-on-accent: var(--pk-red-950);
+  --pk-positive: var(--pk-spot-mint);
+  --pk-on-positive: var(--pk-red-950);
+  --pk-warning: var(--pk-spot-butter);
+  --pk-on-warning: var(--pk-red-950);
+  --pk-danger: var(--pk-spot-rose);
+  --pk-on-danger: var(--pk-red-950);
+  --pk-state-break: var(--pk-spot-mint);
+  --pk-on-state-break: var(--pk-red-950);
+  --pk-state-urgent: var(--pk-spot-flame);
+  --pk-on-state-urgent: var(--pk-red-950);
+  --pk-progress: var(--pk-spot-sky);
+  --pk-chip-body: var(--pk-red-body);
+  --pk-chip-spot: var(--pk-red-50);
+  --pk-chip-spot-alt: var(--pk-spot-sky);
+  --pk-shadow-rgb: 18 0 3;
 }

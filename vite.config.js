@@ -42,10 +42,6 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
-        // The design system's catalogue is for who builds the clock: it is served, but not downloaded by everyone who installs it,
-        // and the app's fallback page must not answer for it.
-        globIgnores: ['**/node_modules/**/*', 'design-system.html', 'assets/designSystem-*'],
-        navigateFallbackDenylist: [/^\/design-system/],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === 'document',
@@ -85,14 +81,6 @@ export default defineConfig({
       },
     }),
   ],
-  build: {
-    rollupOptions: {
-      input: {
-        index: fileURLToPath(new URL('./index.html', import.meta.url)),
-        designSystem: fileURLToPath(new URL('./design-system.html', import.meta.url))
-      }
-    }
-  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

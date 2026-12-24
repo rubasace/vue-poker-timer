@@ -1,6 +1,6 @@
 import { shallowRef } from 'vue'
 
-/** The question on screen, for PtConfirmHost. */
+/** The question on screen, for PkConfirmHost. */
 export const question = shallowRef(null)
 
 /** `if (await confirm({ title, description, action, destructive })) …`. Resolves to false when it is called off. */

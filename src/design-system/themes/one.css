@@ -1,30 +1,30 @@
 /* One: the white 1. For a table by a window, and for setting an event up in daylight. */
-[data-pt-theme="one"] {
+[data-pk-theme="one"] {
   color-scheme: light;
-  --pt-canvas: var(--pt-white-100);
-  --pt-surface: var(--pt-white-0);
-  --pt-surface-raised: var(--pt-white-0);
-  --pt-surface-sunken: var(--pt-white-200);
-  --pt-ink: var(--pt-white-950);
-  --pt-ink-muted: var(--pt-white-700);
-  --pt-line: var(--pt-white-300);
-  --pt-line-strong: var(--pt-white-500);
-  --pt-accent: var(--pt-spot-cobalt);
-  --pt-on-accent: var(--pt-white-0);
-  --pt-positive: var(--pt-spot-pine);
-  --pt-on-positive: var(--pt-white-0);
-  --pt-warning: var(--pt-spot-ochre);
-  --pt-on-warning: var(--pt-white-0);
-  --pt-danger: var(--pt-spot-brick);
-  --pt-on-danger: var(--pt-white-0);
-  --pt-state-break: var(--pt-spot-pine);
-  --pt-on-state-break: var(--pt-white-0);
-  --pt-state-urgent: var(--pt-spot-brick);
-  --pt-on-state-urgent: var(--pt-white-0);
-  --pt-progress: var(--pt-spot-cobalt);
-  --pt-chip-pale: var(--pt-white-0);
-  --pt-chip-body: var(--pt-white-0);
-  --pt-chip-spot: var(--pt-spot-cobalt);
-  --pt-chip-spot-alt: var(--pt-spot-brick);
-  --pt-shadow-rgb: 24 34 48;
+  --pk-canvas: var(--pk-white-100);
+  --pk-surface: var(--pk-white-0);
+  --pk-surface-raised: var(--pk-white-0);
+  --pk-surface-sunken: var(--pk-white-200);
+  --pk-ink: var(--pk-white-950);
+  --pk-ink-muted: var(--pk-white-700);
+  --pk-line: var(--pk-white-300);
+  --pk-line-strong: var(--pk-white-500);
+  --pk-accent: var(--pk-spot-cobalt);
+  --pk-on-accent: var(--pk-white-0);
+  --pk-positive: var(--pk-spot-pine);
+  --pk-on-positive: var(--pk-white-0);
+  --pk-warning: var(--pk-spot-ochre);
+  --pk-on-warning: var(--pk-white-0);
+  --pk-danger: var(--pk-spot-brick);
+  --pk-on-danger: var(--pk-white-0);
+  --pk-state-break: var(--pk-spot-pine);
+  --pk-on-state-break: var(--pk-white-0);
+  --pk-state-urgent: var(--pk-spot-brick);
+  --pk-on-state-urgent: var(--pk-white-0);
+  --pk-progress: var(--pk-spot-cobalt);
+  --pk-chip-pale: var(--pk-white-0);
+  --pk-chip-body: var(--pk-white-0);
+  --pk-chip-spot: var(--pk-spot-cobalt);
+  --pk-chip-spot-alt: var(--pk-spot-brick);
+  --pk-shadow-rgb: 24 34 48;
 }

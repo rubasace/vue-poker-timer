@@ -47,7 +47,8 @@ export function readableOn(fill) {
   return contrast(fill, dark) >= contrast(fill, light) ? dark : light
 }
 
-/** Every colour written inside a CSS value (a gradient's stops), as parseColor reads them. */
-export function colorsIn(css) {
-  return (String(css ?? '').match(/#[0-9a-f]{3,8}\b|rgba?\([^)]+\)/gi) ?? []).filter(parseColor)
+/** What is seen where `over` is painted on `under`, which is opaque. */
+export function blend(over, under) {
+  const [a, b] = [parseColor(over), parseColor(under)]
+  return `rgb(${[0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).join(', ')})`
 }

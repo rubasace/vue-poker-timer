@@ -24,13 +24,26 @@ export function speakClock(seconds) {
 export function formatChips(value, { compactFrom = Infinity, locale } = {}) {
   if (typeof value === 'string') return value
   const amount = Number(value) || 0
-  return new Intl.NumberFormat(locale, amount >= compactFrom ? { notation: 'compact', maximumFractionDigits: 1 } : { maximumFractionDigits: 2, useGrouping: 'always' }).format(amount)
+  if (amount < compactFrom) return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: 'always' }).format(amount)
+  // British English writes a million as 'm', which on a clock is a minute.
+  return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).formatToParts(amount)
+    .map(({ type, value: part }) => type === 'compact' && /^[mk]$/.test(part) ? part.toUpperCase() : part).join('')
 }
 
 /** 1280 to '€1,280', the way the reader's language writes it. No cents unless there are some. */
 export function formatMoney(value, currency, locale) {
   const cents = Number.isInteger(Number(value)) ? 0 : undefined
   return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: cents, maximumFractionDigits: cents, useGrouping: 'always' }).format(value)
+}
+
+/** A time of day, '21:45' or '9:45 PM', the way the reader's language writes it. */
+export function formatTime(at, locale) {
+  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(at)
+}
+
+/** Seconds one chip of the rack is worth in a level planned to last `duration`: the smallest that takes no more than an hour of chips, 60. */
+export function chipWorth(duration) {
+  return [60, 300, 900].find(worth => duration / worth <= 60) ?? 3600
 }
 
 /** 'paused' | 'urgent' | 'break' | 'running'. Paused wins: a stopped clock is the first thing a room must know. */

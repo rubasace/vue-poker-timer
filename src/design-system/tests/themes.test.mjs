@@ -1,5 +1,5 @@
 /* Reads the theme files as they ship and holds each to WCAG AA, pair by pair. `npm run test:design-system`; with
- * PT_REPORT=1 it prints every ratio. */
+ * PK_REPORT=1 it prints every ratio. */
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { themes } from '../theme/themes.js'
 
 const css = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const declarations = text => Object.fromEntries(
-  [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--pt-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]))
+  [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--pk-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]))
 
 const raw = declarations(css('../tokens/raw.css'))
 const roles = declarations(css('../tokens/roles.css'))
@@ -16,7 +16,7 @@ const roles = declarations(css('../tokens/roles.css'))
 function resolver(own) {
   const all = { ...raw, ...roles, ...own }
   return function resolve(value) {
-    const name = value.match(/^var\((--pt-[\w-]+)\)$/)?.[1] ?? (value.startsWith('--') ? value : null)
+    const name = value.match(/^var\((--pk-[\w-]+)\)$/)?.[1] ?? (value.startsWith('--') ? value : null)
     if (name) {
       assert.ok(all[name], `${name} is not defined`)
       return resolve(all[name])
@@ -28,21 +28,21 @@ function resolver(own) {
   }
 }
 
-const surfaces = ['--pt-canvas', '--pt-surface', '--pt-surface-raised', '--pt-surface-sunken']
-const text = ['--pt-ink', '--pt-ink-muted', '--pt-accent', '--pt-positive', '--pt-warning', '--pt-danger']
-const stage = ['--pt-event-series', '--pt-event-name', '--pt-clock-level', '--pt-clock-digits', '--pt-clock-separator', '--pt-blinds-label',
-  '--pt-blinds-value', '--pt-stat-label', '--pt-stat-value', '--pt-next-value', '--pt-state-urgent', '--pt-state-break', '--pt-clock-control',
-  '--pt-clock-control-hover']
+const surfaces = ['--pk-canvas', '--pk-surface', '--pk-surface-raised', '--pk-surface-sunken']
+const text = ['--pk-ink', '--pk-ink-muted', '--pk-accent', '--pk-positive', '--pk-warning', '--pk-danger']
+const stage = ['--pk-event-series', '--pk-event-name', '--pk-clock-level', '--pk-clock-digits', '--pk-clock-separator', '--pk-blinds-label',
+  '--pk-blinds-value', '--pk-stat-label', '--pk-stat-value', '--pk-next-value', '--pk-state-urgent', '--pk-state-break', '--pk-clock-control',
+  '--pk-clock-control-hover']
 const pairs = [
   ...text.flatMap(ink => surfaces.map(ground => [ink, ground, 4.5])),
-  ...stage.map(ink => [ink, '--pt-stage-bg', 4.5]),
-  ...['accent', 'positive', 'warning', 'danger', 'state-paused', 'state-break', 'state-urgent'].map(c => [`--pt-on-${c}`, `--pt-${c}`, 4.5]),
-  ['--pt-on-accent', '--pt-accent-hover', 4.5], ['--pt-on-accent', '--pt-accent-press', 4.5],
-  ...['accent', 'positive', 'warning', 'danger'].map(c => [`--pt-${c}`, `--pt-${c}-tint`, 4.5]),
-  ...['--pt-ink', '--pt-ink-muted'].map(ink => [ink, '--pt-accent-tint', 4.5]),
+  ...stage.map(ink => [ink, '--pk-stage-bg', 4.5]),
+  ...['accent', 'positive', 'warning', 'danger', 'state-paused', 'state-break', 'state-urgent'].map(c => [`--pk-on-${c}`, `--pk-${c}`, 4.5]),
+  ['--pk-on-accent', '--pk-accent-hover', 4.5], ['--pk-on-accent', '--pk-accent-press', 4.5],
+  ...['accent', 'positive', 'warning', 'danger'].map(c => [`--pk-${c}`, `--pk-${c}-tint`, 4.5]),
+  ...['--pk-ink', '--pk-ink-muted'].map(ink => [ink, '--pk-accent-tint', 4.5]),
   // Shapes: a control's edge, the focus ring, the chips of the progress.
-  ...surfaces.flatMap(ground => [['--pt-line-strong', ground, 3], ['--pt-focus', ground, 3]]),
-  ['--pt-progress', '--pt-stage-bg', 3]
+  ...surfaces.flatMap(ground => [['--pk-line-strong', ground, 3], ['--pk-focus', ground, 3]]),
+  ['--pk-progress', '--pk-stage-bg', 3]
 ]
 
 test('every theme file is listed, and every listed theme has a file', () => {
@@ -60,7 +60,20 @@ for (const { id } of themes) {
   test(`${id} passes WCAG AA`, () => {
     const resolve = resolver(own)
     const measured = pairs.map(([a, b, min]) => ({ a, b, min, ratio: contrast(resolve(a), resolve(b)) }))
-    if (process.env.PT_REPORT) for (const m of measured) console.log(id, m.ratio.toFixed(1), m.min, m.a, 'on', m.b)
+    if (process.env.PK_REPORT) for (const m of measured) console.log(id, m.ratio.toFixed(1), m.min, m.a, 'on', m.b)
     assert.deepEqual(measured.filter(m => !(m.ratio >= m.min)).map(m => `${m.a} on ${m.b}: ${m.ratio?.toFixed(2)} < ${m.min}`), [])
   })
+  test(`${id}: the last minute stands out from the running clock`, () => {
+    const resolve = resolver(own)
+    assert.ok(contrast(resolve('--pk-state-urgent'), resolve('--pk-clock-digits')) >= 1.9)
+  })
 }
+
+test('no class of ours is a PrimeFlex utility, and nothing here uses Prime', () => {
+  const root = new URL('..', import.meta.url)
+  const files = readdirSync(root, { recursive: true }).filter(file => /\.(vue|js|css)$/.test(file))
+  const text = files.map(file => readFileSync(new URL(file, root), 'utf8')).join('\n')
+  assert.ok(files.length > 50)
+  assert.doesNotMatch(text, /primevue|primeflex|primeicons|@primeuix|\bpi pi-/i)
+  assert.doesNotMatch(text, /\bpt-/)
+})

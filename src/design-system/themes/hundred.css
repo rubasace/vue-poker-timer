@@ -1,29 +1,29 @@
 /* Hundred: the black chip, and the default. Today's black, orange, green and purple, made to be read from the
  * back of the room: the original green (#0b5404) has 2:1 on black. */
-:where(:root), [data-pt-theme="hundred"] {
+:where(:root), [data-pk-theme="hundred"] {
   color-scheme: dark;
-  --pt-canvas: var(--pt-black-900);
-  --pt-surface: var(--pt-black-850);
-  --pt-surface-raised: var(--pt-black-800);
-  --pt-surface-sunken: var(--pt-black-950);
-  --pt-ink: var(--pt-black-50);
-  --pt-ink-muted: var(--pt-black-300);
-  --pt-line: var(--pt-black-700);
-  --pt-line-strong: var(--pt-black-500);
-  --pt-accent: var(--pt-spot-tangerine);
-  --pt-on-accent: var(--pt-black-950);
-  --pt-positive: var(--pt-spot-mint);
-  --pt-on-positive: var(--pt-black-950);
-  --pt-warning: var(--pt-spot-butter);
-  --pt-on-warning: var(--pt-black-950);
-  --pt-danger: var(--pt-spot-coral);
-  --pt-on-danger: var(--pt-black-950);
-  --pt-state-break: var(--pt-spot-lilac);
-  --pt-on-state-break: var(--pt-black-950);
-  --pt-state-urgent: var(--pt-spot-coral);
-  --pt-on-state-urgent: var(--pt-black-950);
-  --pt-chip-body: var(--pt-black-800);
-  --pt-chip-spot: var(--pt-spot-tangerine);
-  --pt-chip-spot-alt: var(--pt-spot-mint);
-  --pt-shadow-rgb: 0 0 0;
+  --pk-canvas: var(--pk-black-900);
+  --pk-surface: var(--pk-black-850);
+  --pk-surface-raised: var(--pk-black-800);
+  --pk-surface-sunken: var(--pk-black-950);
+  --pk-ink: var(--pk-black-50);
+  --pk-ink-muted: var(--pk-black-300);
+  --pk-line: var(--pk-black-700);
+  --pk-line-strong: var(--pk-black-500);
+  --pk-accent: var(--pk-spot-tangerine);
+  --pk-on-accent: var(--pk-black-950);
+  --pk-positive: var(--pk-spot-mint);
+  --pk-on-positive: var(--pk-black-950);
+  --pk-warning: var(--pk-spot-butter);
+  --pk-on-warning: var(--pk-black-950);
+  --pk-danger: var(--pk-spot-coral);
+  --pk-on-danger: var(--pk-black-950);
+  --pk-state-break: var(--pk-spot-lilac);
+  --pk-on-state-break: var(--pk-black-950);
+  --pk-state-urgent: var(--pk-spot-coral);
+  --pk-on-state-urgent: var(--pk-black-950);
+  --pk-chip-body: var(--pk-black-800);
+  --pk-chip-spot: var(--pk-spot-tangerine);
+  --pk-chip-spot-alt: var(--pk-spot-mint);
+  --pk-shadow-rgb: 0 0 0;
 }

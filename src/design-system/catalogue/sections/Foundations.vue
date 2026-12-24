@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { PtBadge, PtButton, PtSegmented } from '@/design-system'
+import { PkBadge, PkButton, PkSegmented } from '@/design-system'
 import { contrast } from '../../theme/color.js'
 import DemoStage from '../DemoStage.vue'
 import { look } from '../look.js'
@@ -8,9 +8,9 @@ import { look } from '../look.js'
 /* Colour roles, measured as they are on this page now, overrides included. */
 const roles = [
   { title: 'Surfaces', on: null, items: [['canvas', 'The room: page and stage'], ['surface', 'Cards, dialogs'], ['surface-raised', 'Menus, notices, buttons'], ['surface-sunken', 'Fields, wells']] },
-  { title: 'Ink and lines', on: '--pt-surface', items: [['ink', 'What is read'], ['ink-muted', 'Labels, hints'], ['line-strong', 'A control’s edge: 3:1'], ['line', 'Dividers: no meaning alone']] },
-  { title: 'Accent and answers', on: '--pt-surface', items: [['accent', 'The next step, what is chosen'], ['positive', 'Done'], ['warning', 'Take care'], ['danger', 'Cannot be undone, went wrong']] },
-  { title: 'The clock says', on: '--pt-canvas', items: [['state-paused', 'Paused'], ['state-urgent', 'Last minute'], ['state-break', 'On break'], ['progress', 'Chips left in the level']] }
+  { title: 'Ink and lines', on: '--pk-surface', items: [['ink', 'What is read'], ['ink-muted', 'Labels, hints'], ['line-strong', 'A control’s edge: 3:1'], ['line', 'Dividers: no meaning alone']] },
+  { title: 'Accent and answers', on: '--pk-surface', items: [['accent', 'The next step, what is chosen'], ['positive', 'Done'], ['warning', 'Take care'], ['danger', 'Cannot be undone, went wrong']] },
+  { title: 'The clock says', on: '--pk-canvas', items: [['state-paused', 'Paused'], ['state-urgent', 'Last minute'], ['state-break', 'On break'], ['progress', 'Chips left in the level']] }
 ]
 const measured = ref({})
 async function measure() {
@@ -21,7 +21,7 @@ async function measure() {
     return getComputedStyle(probe).color
   }
   measured.value = Object.fromEntries(roles.flatMap(group => group.items.map(([role]) =>
-    [role, group.on && contrast(color(`--pt-${role}`), color(group.on))])))
+    [role, group.on && contrast(color(`--pk-${role}`), color(group.on))])))
   probe.remove()
 }
 onMounted(measure)
@@ -47,7 +47,7 @@ const moved = ref(false)
         <h4 class="cat-h4">{{ group.title }}</h4>
         <ul class="cat-role-list">
           <li v-for="[role, use] in group.items" :key="role" class="cat-role">
-            <span class="cat-swatch" :style="{ background: `var(--pt-${role})` }"/>
+            <span class="cat-swatch" :style="{ background: `var(--pk-${role})` }"/>
             <span class="cat-role-words"><code>{{ role }}</code><span class="cat-role-use">{{ use }}</span></span>
             <span v-if="measured[role]" class="cat-role-ratio">{{ measured[role].toFixed(1) }}</span>
           </li>
@@ -64,14 +64,14 @@ const moved = ref(false)
       </div>
       <dl class="cat-type-scale">
         <div v-for="[token, use] in [['text-2xl', 'A stepper’s number'], ['text-xl', 'Section, a figure in a panel'], ['text-lg', 'Card and dialog titles'], ['text-md', 'Body and controls'], ['text-sm', 'Hints and errors'], ['text-xs', 'Table heads: the floor']]" :key="token" class="cat-type-row">
-          <dt><code>{{ token }}</code></dt><dd :style="{ fontSize: `var(--pt-${token})` }">{{ use }}</dd>
+          <dt><code>{{ token }}</code></dt><dd :style="{ fontSize: `var(--pk-${token})` }">{{ use }}</dd>
         </div>
       </dl>
     </div>
 
     <h3 class="cat-h3 cat-block">From the back of the room</h3>
     <p class="cat-note cat-block-note">This is the size a 55-inch television looks from there, if you are about 60 cm from this page. The stage’s sizes are all percentages of its width, and none goes under 2.6%: at six metres that is still the size of this paragraph, or near it.</p>
-    <PtSegmented v-model="metres" class="cat-distance" label="Distance" :options="[3, 6, 9, 12].map(value => ({ value, label: `${value} m` }))"/>
+    <PkSegmented v-model="metres" class="cat-distance" label="Distance" :options="[3, 6, 9, 12].map(value => ({ value, label: `${value} m` }))"/>
     <p v-if="narrow" class="cat-note">Your screen is narrower than that: here it is drawn smaller than it would look.</p>
     <div class="cat-distance-view"><div class="cat-distance-screen" :style="{ width: `${width}px` }"><DemoStage miniature/></div></div>
 
@@ -83,17 +83,17 @@ const moved = ref(false)
       <div>
         <h3 class="cat-h3">Shape and elevation</h3>
         <div class="cat-shapes">
-          <figure v-for="[name, style, use] in [['radius-sm', { borderRadius: 'var(--pt-radius-sm)' }, 'Badges, ticks'], ['radius-md', { borderRadius: 'var(--pt-radius-md)' }, 'Controls'], ['radius-lg', { borderRadius: 'var(--pt-radius-lg)' }, 'Cards, dialogs'], ['radius-round', { borderRadius: 'var(--pt-radius-round)' }, 'Chips only']]" :key="name" class="cat-shape"><span class="cat-shape-box" :style="style"/><figcaption><code>{{ name }}</code><br>{{ use }}</figcaption></figure>
-          <figure v-for="[name, use] in [['shadow-control', 'Buttons'], ['shadow-float', 'Menus, notices'], ['shadow-dialog', 'Dialogs']]" :key="name" class="cat-shape"><span class="cat-shape-box cat-shape-box--raised" :style="{ boxShadow: `var(--pt-${name})` }"/><figcaption><code>{{ name }}</code><br>{{ use }}</figcaption></figure>
+          <figure v-for="[name, style, use] in [['radius-sm', { borderRadius: 'var(--pk-radius-sm)' }, 'Badges, ticks'], ['radius-md', { borderRadius: 'var(--pk-radius-md)' }, 'Controls'], ['radius-lg', { borderRadius: 'var(--pk-radius-lg)' }, 'Cards, dialogs'], ['radius-round', { borderRadius: 'var(--pk-radius-round)' }, 'Chips only']]" :key="name" class="cat-shape"><span class="cat-shape-box" :style="style"/><figcaption><code>{{ name }}</code><br>{{ use }}</figcaption></figure>
+          <figure v-for="[name, use] in [['shadow-control', 'Buttons'], ['shadow-float', 'Menus, notices'], ['shadow-dialog', 'Dialogs']]" :key="name" class="cat-shape"><span class="cat-shape-box cat-shape-box--raised" :style="{ boxShadow: `var(--pk-${name})` }"/><figcaption><code>{{ name }}</code><br>{{ use }}</figcaption></figure>
         </div>
       </div>
     </div>
 
     <h3 class="cat-h3 cat-block">Motion</h3>
     <div class="cat-motion" :data-moved="moved || undefined">
-      <PtButton @click="moved = !moved">Move them</PtButton>
-      <PtBadge>Nothing travels with reduced motion on</PtBadge>
-      <div v-for="[name, style, use] in [['spring', { transition: 'translate var(--pt-spring-dur) var(--pt-spring)' }, 'Thumbs, indicators'], ['ease-out', { transition: 'translate var(--pt-dur-enter) var(--pt-ease-out)' }, 'What comes in'], ['dur-tick', { transition: 'translate var(--pt-dur-tick) linear' }, 'A chip being spent']]" :key="name" class="cat-motion-row">
+      <PkButton @click="moved = !moved">Move them</PkButton>
+      <PkBadge>Nothing travels with reduced motion on</PkBadge>
+      <div v-for="[name, style, use] in [['spring', { transition: 'translate var(--pk-spring-dur) var(--pk-spring)' }, 'Thumbs, indicators'], ['ease-out', { transition: 'translate var(--pk-dur-enter) var(--pk-ease-out)' }, 'What comes in'], ['dur-tick', { transition: 'translate var(--pk-dur-tick) linear' }, 'A chip being spent']]" :key="name" class="cat-motion-row">
         <span><code>{{ name }}</code> {{ use }}</span><span class="cat-motion-track"><span class="cat-motion-dot" :style="style"/></span>
       </div>
     </div>

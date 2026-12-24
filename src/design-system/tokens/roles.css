@@ -1,43 +1,42 @@
 /* Layer 2, the part themes and people change: roles. A theme file must set the ones
  * ../themes/hundred.css sets (the test says which are missing); those below are worked out from them, and a theme or a person's override may set any.
  * They are declared on every themed element, not once at the root: var() resolves where it is declared, so an
- * accent overridden on an element reaches its hover, its tint and the labels that default to it
- * (the reason is Arao's, see its docs/reference/theme-tokens.md). */
-:where(:root), :where([data-pt-theme]) {
+ * accent overridden on an element reaches its hover, its tint and the labels that default to it. */
+:where(:root), :where([data-pk-theme]) {
   /* What a hand or a pointer does to the accent. */
-  --pt-accent-hover: color-mix(in srgb, var(--pt-accent) 86%, var(--pt-ink));
-  --pt-accent-press: color-mix(in srgb, var(--pt-accent) 82%, var(--pt-canvas));
-  --pt-accent-tint: color-mix(in srgb, var(--pt-accent) 14%, var(--pt-surface));
-  --pt-positive-tint: color-mix(in srgb, var(--pt-positive) 14%, var(--pt-surface));
-  --pt-warning-tint: color-mix(in srgb, var(--pt-warning) 14%, var(--pt-surface));
-  --pt-danger-tint: color-mix(in srgb, var(--pt-danger) 14%, var(--pt-surface));
-  --pt-hover: color-mix(in srgb, var(--pt-ink) 7%, transparent);
-  --pt-press: color-mix(in srgb, var(--pt-ink) 13%, transparent);
-  --pt-focus: var(--pt-ink);   /* never the accent, which a person can override into the ground */
+  --pk-accent-hover: color-mix(in srgb, var(--pk-accent) 86%, var(--pk-ink));
+  --pk-accent-press: color-mix(in srgb, var(--pk-accent) 82%, var(--pk-canvas));
+  --pk-accent-tint: color-mix(in srgb, var(--pk-accent) 14%, var(--pk-surface));
+  --pk-positive-tint: color-mix(in srgb, var(--pk-positive) 14%, var(--pk-surface));
+  --pk-warning-tint: color-mix(in srgb, var(--pk-warning) 14%, var(--pk-surface));
+  --pk-danger-tint: color-mix(in srgb, var(--pk-danger) 14%, var(--pk-surface));
+  --pk-hover: color-mix(in srgb, var(--pk-ink) 7%, transparent);
+  --pk-press: color-mix(in srgb, var(--pk-ink) 13%, transparent);
+  --pk-focus: var(--pk-ink);   /* never the accent, which a person can override into the ground */
 
   /* The stage. The fourteen colours of today's settings and its background are these roles. */
-  --pt-stage-bg: var(--pt-canvas);
-  --pt-event-series: var(--pt-ink-muted);
-  --pt-event-name: var(--pt-ink);
-  --pt-clock-level: var(--pt-accent);
-  --pt-clock-digits: var(--pt-ink);
-  --pt-clock-separator: var(--pt-clock-digits);
-  --pt-blinds-label: var(--pt-accent);
-  --pt-blinds-value: var(--pt-ink);
-  --pt-stat-label: var(--pt-accent);
-  --pt-stat-value: var(--pt-ink);
-  --pt-next-value: var(--pt-ink);
-  --pt-progress: var(--pt-positive);
-  --pt-chip-pale: var(--pt-ink);          /* what the spot on a chip's edge is lightened with */
-  --pt-clock-control: var(--pt-ink-muted);
-  --pt-clock-control-hover: var(--pt-accent);
-  --pt-state-paused: var(--pt-ink);
-  --pt-on-state-paused: var(--pt-canvas);
+  --pk-stage-bg: var(--pk-canvas);
+  --pk-event-series: var(--pk-ink-muted);
+  --pk-event-name: var(--pk-ink);
+  --pk-clock-level: var(--pk-accent);
+  --pk-clock-digits: var(--pk-ink);
+  --pk-clock-separator: var(--pk-clock-digits);
+  --pk-blinds-label: var(--pk-accent);
+  --pk-blinds-value: var(--pk-ink);
+  --pk-stat-label: var(--pk-ink-muted);   /* the accent is for the level and its blinds */
+  --pk-stat-value: var(--pk-ink);
+  --pk-next-value: var(--pk-ink);
+  --pk-progress: var(--pk-positive);
+  --pk-chip-pale: var(--pk-ink);          /* what the spot on a chip's edge is lightened with */
+  --pk-clock-control: var(--pk-ink-muted);
+  --pk-clock-control-hover: var(--pk-accent);
+  --pk-state-paused: var(--pk-ink);
+  --pk-on-state-paused: var(--pk-canvas);
 
   /* Elevation: one light from above. In a dark room a surface rises by being lighter; the shadow only parts
    * what floats from what is under it. */
-  --pt-shadow-control: 0 1px 1px rgb(var(--pt-shadow-rgb) / .22);
-  --pt-shadow-float: 0 2px 6px rgb(var(--pt-shadow-rgb) / .18), 0 14px 32px -8px rgb(var(--pt-shadow-rgb) / .42);
-  --pt-shadow-dialog: 0 4px 10px rgb(var(--pt-shadow-rgb) / .18), 0 32px 72px -16px rgb(var(--pt-shadow-rgb) / .6);
-  --pt-scrim: rgb(var(--pt-shadow-rgb) / .62);
+  --pk-shadow-control: 0 1px 1px rgb(var(--pk-shadow-rgb) / .22);
+  --pk-shadow-float: 0 2px 6px rgb(var(--pk-shadow-rgb) / .18), 0 14px 32px -8px rgb(var(--pk-shadow-rgb) / .42);
+  --pk-shadow-dialog: 0 4px 10px rgb(var(--pk-shadow-rgb) / .18), 0 32px 72px -16px rgb(var(--pk-shadow-rgb) / .6);
+  --pk-scrim: rgb(var(--pk-shadow-rgb) / .62);
 }

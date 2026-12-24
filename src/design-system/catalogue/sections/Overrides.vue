@@ -1,12 +1,11 @@
 <script setup>
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, reactive } from 'vue'
 import { Download, FolderDown, Paintbrush } from '@lucide/vue'
 import {
-  PtButton, PtCard, PtColorField, PtFileField, PtSegmented, PtTextField, overridable, overrideGroups, readLegacyExport, readLegacyStorage, useToast
+  PkButton, PkCard, PkColorField, PkFileField, PkSegmented, PkTextField, overridable, overrideGroups, readLegacyExport, readLegacyStorage, useToast
 } from '@/design-system'
-import { toHex } from '../../theme/color.js'
 import DemoStage from '../DemoStage.vue'
-import { clearLook, hard, look, setLook } from '../look.js'
+import { clearLook, hard, look, own, setLook } from '../look.js'
 
 const toast = useToast()
 const count = ({ overrides, background }) => {
@@ -14,27 +13,11 @@ const count = ({ overrides, background }) => {
   return [colours && `${colours} colour${colours > 1 ? 's' : ''}`, background && 'the background'].filter(Boolean).join(' and ')
 }
 
-/* What the theme alone would show, for the fields nobody changed: read off an element that wears it bare. */
-const own = ref({})
-watch(() => look.theme, async () => {
-  await nextTick()
-  const holder = document.createElement('div')
-  const probe = document.createElement('i')
-  holder.dataset.ptTheme = look.theme
-  holder.append(probe)
-  document.body.append(holder)
-  own.value = Object.fromEntries(overridable.map(({ key, token }) => {
-    probe.style.color = `var(${token})`
-    return [key, toHex(getComputedStyle(probe).color)]
-  }))
-  holder.remove()
-}, { immediate: true })
-
 const set = (key, color) => {
   if (color) look.overrides[key] = color
   else delete look.overrides[key]
 }
-const warnings = computed(() => Object.fromEntries(hard.value.map(({ key, ratio, min }) => [key, `${ratio.toFixed(1)}:1 on the background. Needs ${min}:1.`])))
+const warnings = computed(() => Object.fromEntries(hard.value.items.map(({ key, ratio, min, on }) => [key, `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1 on the ${on === 'panels' ? 'panels' : 'background'}. Needs ${min}:1.`])))
 
 const starts = reactive({
   solid: '#14323a',
@@ -54,10 +37,10 @@ const value = computed({
 })
 
 function bring(found, from) {
-  if (!count(found)) return toast({ title: 'Nothing to bring over', description: `${from} has only the colours it started with.` })
+  if (!count(found)) return toast({ title: 'Nothing to bring over', description: `Nobody changed the colours in ${from}, so the theme’s are used.` })
   const before = { overrides: { ...look.overrides }, background: look.background }
   setLook(found)
-  toast({ title: `Brought ${count(found)}`, description: `From ${from}.`, tone: 'positive', action: { label: 'Undo', run: () => setLook(before) } })
+  toast({ title: `Brought ${count(found)}`, description: `From ${from}. “Use the theme’s colours” drops them.`, tone: 'positive', action: { label: 'Undo', run: () => setLook(before) } })
 }
 const bringSaved = () => bring(readLegacyStorage(localStorage), 'the clock in this browser')
 const example = () => bring({
@@ -87,29 +70,30 @@ function save() {
       <div class="cat-yours-preview">
         <DemoStage miniature :seconds="754"/>
         <div class="cat-row">
-          <PtButton :icon="FolderDown" @click="bringSaved">Bring my saved colours</PtButton>
-          <PtButton :icon="Paintbrush" @click="example">Try an example</PtButton>
-          <PtButton :icon="Download" @click="save">Export</PtButton>
-          <PtButton variant="ghost" destructive @click="clearLook">Back to the theme</PtButton>
+          <PkButton :icon="FolderDown" @click="bringSaved">Bring my saved colours</PkButton>
+          <PkButton :icon="Paintbrush" @click="example">Try an example</PkButton>
+          <PkButton :icon="Download" @click="save">Export</PkButton>
+          <PkButton variant="ghost" destructive @click="clearLook">Use the theme’s colours</PkButton>
         </div>
-        <PtFileField label="A file exported from the clock" accept="application/json,.json" :max-size="8000000" empty="Drop a .json here" @select="open"/>
-        <p v-if="hard.length" class="cat-hard" role="status">Hard to read from a distance: {{ hard.map(item => item.label.toLowerCase()).join(', ') }}.</p>
+        <PkFileField label="A file exported from the clock" accept="application/json,.json" :max-size="8000000" empty="Drop a .json here" @select="open"/>
+        <p v-if="hard.items.length" class="cat-hard" role="status">Hard to read: {{ [...new Set(hard.items.map(item => item.label.toLowerCase()))].join(', ') }}.</p>
+        <p v-if="hard.unsure" class="cat-hard" role="status">There is an image in the background, so nobody can tell from here how well the clock reads over it. Look at it from the back of the room.</p>
       </div>
       <div class="cat-yours-fields">
-        <PtCard title="Background" description="Behind the clock only. Panels keep the theme’s surface.">
+        <PkCard title="Background" description="Behind the clock only. Panels keep the theme’s surface.">
           <div class="cat-stack">
-            <PtSegmented v-model="type" label="Kind of background" :options="[{ value: 'theme', label: 'Theme' }, { value: 'solid', label: 'Solid' }, { value: 'gradient', label: 'Gradient' }, { value: 'custom', label: 'CSS' }]"/>
-            <PtColorField v-if="type === 'solid'" label="Colour" :model-value="value" @update:model-value="color => value = color ?? '#14323a'"/>
-            <PtTextField v-else-if="type === 'gradient'" v-model="value" label="Gradient" code/>
-            <PtTextField v-else-if="type === 'custom'" v-model="value" label="CSS declarations" :rows="5" code hint="Declarations only, as in today’s settings."/>
+            <PkSegmented v-model="type" label="Kind of background" :options="[{ value: 'theme', label: 'Theme' }, { value: 'solid', label: 'Solid' }, { value: 'gradient', label: 'Gradient' }, { value: 'custom', label: 'CSS' }]"/>
+            <PkColorField v-if="type === 'solid'" label="Colour" :model-value="value" @update:model-value="color => value = color ?? '#14323a'"/>
+            <PkTextField v-else-if="type === 'gradient'" v-model="value" label="Gradient" code/>
+            <PkTextField v-else-if="type === 'custom'" v-model="value" label="CSS declarations" :rows="5" code hint="Declarations only, as in today’s settings."/>
           </div>
-        </PtCard>
-        <PtCard v-for="group in overrideGroups" :key="group" :title="group">
+        </PkCard>
+        <PkCard v-for="group in overrideGroups" :key="group" :title="group">
           <div class="cat-fields">
-            <PtColorField v-for="item in overridable.filter(o => o.group === group)" :key="item.key" :label="item.label" :fallback="own[item.key]" :warning="warnings[item.key]"
+            <PkColorField v-for="item in overridable.filter(o => o.group === group)" :key="item.key" :label="item.label" :fallback="own[item.key]" :warning="warnings[item.key]"
                           :model-value="look.overrides[item.key] ?? null" @update:model-value="color => set(item.key, color)"/>
           </div>
-        </PtCard>
+        </PkCard>
       </div>
     </div>
     <details class="cat-details">
@@ -119,8 +103,8 @@ function save() {
           <thead><tr><th>Setting today</th><th>Role</th><th>Used by</th></tr></thead>
           <tbody>
             <tr v-for="item in overridable.filter(o => o.legacy)" :key="item.key"><td><code>{{ item.legacy }}</code></td><td><code>{{ item.token }}</code></td><td>{{ item.label }}</td></tr>
-            <tr><td><code>backgroundSetting</code></td><td><code>--pt-stage-bg</code></td><td>The stage, on its own layer</td></tr>
-            <tr><td>The three sounds</td><td>Not a token</td><td>Stay where they are, set with <code>PtFileField</code></td></tr>
+            <tr><td><code>backgroundSetting</code></td><td><code>--pk-stage-bg</code></td><td>The stage, on its own layer</td></tr>
+            <tr><td>The three sounds</td><td>Not a token</td><td>Stay where they are, set with <code>PkFileField</code></td></tr>
           </tbody>
         </table>
       </div>

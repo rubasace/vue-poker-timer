@@ -4,13 +4,15 @@
 !.gitignore
 !Dockerfile
 !index.html
-!design-system.html
 !DESIGN.md
 !jsconfig.json
 !package.json
 !package-lock.json
 !README.md
 !vite.config.js
+!vite.internal.config.js
+!internal
+!internal/**
 !nginx
 !nginx/**
 !public

@@ -1,94 +1,91 @@
-/* Layer 2, the part no theme changes: type, space, shape, motion and the big screen's sizes.
- * The motion scale and its springs, the focus ring and the control heights are adapted from Sidevoice
- * (sidevoice-web, apps/web/src/ui/styles/tokens.css, Copyright 2026 Ruben Pahino, Apache-2.0) and changed:
- * see ../NOTICE.md. The zero-specificity :where(:root) is Arao's (araojs, src/styles/tokens.css). */
+/* Layer 2, the part no theme changes: type, space, shape, motion and the big screen's sizes. */
 :where(:root) {
   /* Type. One family. Its width axis is the tool: a long value gets narrower before it gets smaller. */
-  --pt-font: "Georama Variable", system-ui, sans-serif;
-  --pt-font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --pt-width-wide: 125%;      /* the clock, titles */
-  --pt-width-normal: 100%;    /* everything read up close */
-  --pt-width-narrow: 68%;     /* as far as a value is condensed before it shrinks */
-  --pt-weight-regular: 420;
-  --pt-weight-medium: 560;
-  --pt-weight-bold: 700;
+  --pk-font: "Georama Variable", system-ui, sans-serif;
+  --pk-font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pk-width-wide: 125%;      /* the clock, titles */
+  --pk-width-normal: 100%;    /* everything read up close */
+  --pk-width-narrow: 68%;     /* as far as a value is condensed before it shrinks */
+  --pk-weight-regular: 420;
+  --pk-weight-medium: 560;
+  --pk-weight-bold: 700;
 
   /* The desk: what the director reads at arm's length. */
-  --pt-text-xs: .75rem;       /* 12: the floor; table heads, units */
-  --pt-text-sm: .8125rem;     /* 13: hints, errors */
-  --pt-text-md: .9375rem;     /* 15: body, controls */
-  --pt-text-lg: 1.125rem;     /* 18: card and dialog titles */
-  --pt-text-xl: 1.5rem;       /* 24: section titles, a stat in a panel */
-  --pt-text-2xl: 2.25rem;     /* 36: a stepper's number */
+  --pk-text-xs: .75rem;       /* 12: the floor; table heads, units */
+  --pk-text-sm: .8125rem;     /* 13: hints, errors */
+  --pk-text-md: .9375rem;     /* 15: body, controls */
+  --pk-text-lg: 1.125rem;     /* 18: card and dialog titles */
+  --pk-text-xl: 1.5rem;       /* 24: section titles, a stat in a panel */
+  --pk-text-2xl: 2.25rem;     /* 36: a stepper's number */
 
   /* Space: these and no other. */
-  --pt-space-1: 4px;
-  --pt-space-2: 8px;
-  --pt-space-3: 12px;
-  --pt-space-4: 16px;
-  --pt-space-5: 24px;
-  --pt-space-6: 32px;
-  --pt-space-7: 48px;
-  --pt-space-8: 72px;
+  --pk-space-1: 4px;
+  --pk-space-2: 8px;
+  --pk-space-3: 12px;
+  --pk-space-4: 16px;
+  --pk-space-5: 24px;
+  --pk-space-6: 32px;
+  --pk-space-7: 48px;
+  --pk-space-8: 72px;
 
   /* Shape. Two families: an inlay's corner for what holds something, and round for what is a chip. */
-  --pt-radius-sm: 4px;
-  --pt-radius-md: 7px;        /* controls */
-  --pt-radius-lg: 12px;       /* cards, dialogs */
-  --pt-radius-round: 999px;
+  --pk-radius-sm: 4px;
+  --pk-radius-md: 7px;        /* controls */
+  --pk-radius-lg: 12px;       /* cards, dialogs */
+  --pk-radius-round: 999px;
 
-  --pt-border: 1px;
-  --pt-border-strong: 2px;
+  --pk-border: 1px;
 
   /* Controls. */
-  --pt-control-sm: 32px;
-  --pt-control-md: 40px;
-  --pt-control-lg: 52px;
+  --pk-control-sm: 32px;
+  --pk-control-md: 40px;
+  --pk-control-lg: 52px;
 
   /* What floats, in the order it stacks. */
-  --pt-z-dialog: 1100;
-  --pt-z-popover: 1200;
-  --pt-z-toast: 1300;
-  --pt-z-tooltip: 1400;
+  --pk-z-dialog: 1100;
+  --pk-z-popover: 1200;
+  --pk-z-toast: 1300;
+  --pk-z-tooltip: 1400;
 
   /* Motion. Closing is quicker than opening. Springs are for position only; colour takes a plain curve. */
-  --pt-dur-press: 60ms;
-  --pt-dur-exit: 100ms;
-  --pt-dur-fast: 120ms;       /* hover, a colour */
-  --pt-dur-base: 180ms;       /* a menu, a tooltip */
-  --pt-dur-enter: 240ms;      /* a dialog, a toast */
-  --pt-dur-tick: 1000ms;      /* the clock's own second: a chip being spent */
-  --pt-ease: cubic-bezier(.2, 0, 0, 1);
-  --pt-ease-out: cubic-bezier(.22, 1, .36, 1);
-  --pt-ease-in: cubic-bezier(.3, 0, .8, .15);
-  --pt-spring: cubic-bezier(.3, 1.15, .55, 1);
-  --pt-spring-dur: 260ms;
+  --pk-dur-press: 60ms;
+  --pk-dur-exit: 100ms;
+  --pk-dur-fast: 120ms;       /* hover, a colour */
+  --pk-dur-base: 180ms;       /* a menu, a tooltip */
+  --pk-dur-enter: 240ms;      /* a dialog, a toast */
+  --pk-dur-tick: 1000ms;      /* the clock's own second: a chip being spent */
+  --pk-ease: cubic-bezier(.2, 0, 0, 1);
+  --pk-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --pk-ease-in: cubic-bezier(.3, 0, .8, .15);
+  --pk-spring: cubic-bezier(.3, 1.15, .55, 1);
+  --pk-spring-dur: 260ms;
 
-  --pt-focus-ring: 2px solid var(--pt-focus);
-  --pt-focus-offset: 2px;
+  --pk-focus-ring: 2px solid var(--pk-focus);
+  --pk-focus-offset: 2px;
 }
 @supports (transition-timing-function: linear(0, 1)) {
   :where(:root) {
-    --pt-spring: linear(0, 0.026, 0.093, 0.184, 0.287, 0.394, 0.499, 0.596, 0.683, 0.76, 0.825, 0.878, 0.922, 0.955, 0.981, 1, 1.013, 1.021, 1.026, 1.028, 1.028, 1.027, 1.024, 1.022, 1.019, 1.016, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
+    --pk-spring: linear(0, 0.026, 0.093, 0.184, 0.287, 0.394, 0.499, 0.596, 0.683, 0.76, 0.825, 0.878, 0.922, 0.955, 0.981, 1, 1.013, 1.021, 1.026, 1.028, 1.028, 1.027, 1.024, 1.022, 1.019, 1.016, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
   }
 }
 /* A finger needs more than a pointer does; 16px keeps iOS from zooming into a field. */
 @media (pointer: coarse) {
-  :where(:root) { --pt-control-sm: 40px; --pt-control-md: 46px; --pt-control-lg: 56px; --pt-text-md: 1rem; --pt-text-sm: .875rem; }
+  :where(:root) { --pk-control-sm: 40px; --pk-control-md: 46px; --pk-control-lg: 56px; --pk-text-md: 1rem; --pk-text-sm: .875rem; }
 }
 /* Reduced motion: nothing moves or drains; colours still change, quickly. */
 @media (prefers-reduced-motion: reduce) {
-  :where(:root) { --pt-dur-press: 0ms; --pt-dur-base: 80ms; --pt-dur-enter: 80ms; --pt-dur-tick: 0ms; --pt-spring-dur: 0ms; }
+  :where(:root) { --pk-dur-press: 0ms; --pk-dur-base: 80ms; --pk-dur-enter: 80ms; --pk-dur-tick: 0ms; --pk-spring-dur: 0ms; }
 }
 
-/* The room: what players read from several metres. --pt-u is 1% of the stage's width, or of the width a 16:9 picture of its height
- * would have, so the whole screen scales as one; it needs a PtStage around it. At 1920x1080 one unit is 19.2px. The floors are for a
- * phone held in the hand; a miniature (a theme's preview) turns them off with --pt-floor: 0, so these resolve on the stage. */
-:where(:root, .pt-stage) {
-  --pt-u: min(1cqw, 1.7778cqh);
-  --pt-stage-digits: max(20 * var(--pt-u), 5.5rem * var(--pt-floor, 1));
-  --pt-stage-blinds: max(7.6 * var(--pt-u), 2.25rem * var(--pt-floor, 1));
-  --pt-stage-value: max(3.8 * var(--pt-u), 1.5rem * var(--pt-floor, 1));
-  --pt-stage-title: max(4 * var(--pt-u), 1.375rem * var(--pt-floor, 1));
-  --pt-stage-label: max(2.6 * var(--pt-u), .9375rem * var(--pt-floor, 1));   /* the smallest text on the stage */
+/* The room: what players read from several metres. --pk-u is 1% of the stage's width, or of the width a 16:9 picture of its height
+ * would have, so the whole screen scales as one; it needs a PkStage around it. At 1920x1080 one unit is 19.2px. The floors are for a
+ * phone held in the hand; a miniature (a theme's preview) turns them off with --pk-floor: 0, so these resolve on the stage. */
+:where(:root, .pk-stage) {
+  --pk-u: min(1cqw, 1.7778cqh);
+  --pk-stage-digits: max(20 * var(--pk-u), 5.5rem * var(--pk-floor, 1));
+  --pk-stage-blinds: max(7.6 * var(--pk-u), 2.25rem * var(--pk-floor, 1));
+  --pk-stage-next: max(4.8 * var(--pk-u), 1.625rem * var(--pk-floor, 1));    /* the next level: the first of the facts */
+  --pk-stage-value: max(3.2 * var(--pk-u), 1.25rem * var(--pk-floor, 1));
+  --pk-stage-title: max(4 * var(--pk-u), 1.375rem * var(--pk-floor, 1));
+  --pk-stage-label: max(2.6 * var(--pk-u), .9375rem * var(--pk-floor, 1));   /* the smallest text on the stage */
 }

@@ -1,7 +1,8 @@
 /* Carries what a person saved in today's app (src/stores/customizationStore.js) over to this system. It only reads.
  *
- * The current store writes all fourteen colours to localStorage the first time it runs, changed or not. So a saved
- * colour that equals its old default was never chosen, and the theme's own is used; any other one was, and is kept. */
+ * The current store writes all fourteen colours to localStorage the first time it runs, changed or not. So when every one of them
+ * and the background are still the old defaults, nobody chose anything and the theme's own are used. As soon as one was changed the
+ * whole look is kept, defaults included: they were picked to go together, and a green name on a white background is only readable as a pair. */
 import { overridable } from './overrides.js'
 import { toHex } from './color.js'
 
@@ -21,23 +22,25 @@ export const legacyBackground = {
     'background: radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(25,25,25,1) 50%, rgba(0,0,0,1) 100%);'
 }
 
-/** @param {{colors?: Record<string, string>, background?: object}} saved as the old store names them
- *  @returns {{overrides: Record<string, string>, background: object | null}} for applyTheme */
-export function fromLegacy({ colors = {}, background } = {}) {
-  const overrides = {}
-  for (const { key, legacy } of overridable) {
-    const color = legacy && toHex(colors[legacy])
-    if (color && color !== legacyColors[legacy]) overrides[key] = color
-  }
-  return { overrides, background: fromLegacyBackground(background) }
+/** @param {{colors?: Record<string, string>, background?: object}} saved as the old store names them. Without `colors` (a file exported
+ *  today has none) only the background is known, and only it is returned.
+ *  @returns {{overrides: Record<string, string>, background: object | null}} for applyTheme: all fourteen colours, or none */
+export function fromLegacy({ colors, background } = {}) {
+  const saved = overridable.filter(item => item.legacy).map(({ key, legacy }) => [key, toHex(colors?.[legacy]) ?? legacyColors[legacy], legacyColors[legacy]])
+  const ground = fromLegacyBackground(background)
+  if (!ground.chosen && saved.every(([, color, old]) => color === old)) return { overrides: {}, background: null }
+  return { overrides: colors ? Object.fromEntries(saved) : {}, background: ground.value }
 }
 
 function fromLegacyBackground(saved) {
   const field = { solid: 'color', gradient: 'gradient', custom: 'customCSS' }[saved?.type]
   const value = field && saved[field]
-  if (!value || (saved.type === 'gradient' && value === legacyBackground.gradient)
-    || (saved.type === 'custom' && value === legacyBackground.customCSS)) return null
-  return { type: saved.type, value: saved.type === 'solid' ? toHex(value) ?? value : value }
+  if (!value) return { chosen: false, value: { type: 'gradient', value: legacyBackground.gradient } }
+  return {
+    // The old default is a gradient, and the custom CSS it starts from paints the same one.
+    chosen: saved.type === 'solid' || value !== legacyBackground[field],
+    value: { type: saved.type, value: saved.type === 'solid' ? toHex(value) ?? value : value }
+  }
 }
 
 /** The customisation saved by the app in this browser. `storage` is a localStorage. */
