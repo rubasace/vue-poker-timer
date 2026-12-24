@@ -49,7 +49,7 @@ const canReduce = step => props.seconds >= step || (step < 3600 && clockParts(pr
 .pt-clock-digits--break :is(.pt-clock-cell, .pt-clock-colon) { color: var(--pt-state-break); }
 .pt-clock-digits--paused :is(.pt-clock-cell, .pt-clock-colon) { opacity: .5; }
 
-.pt-clock-digits--adjustable { padding-block: max(44px, .17em); }
+.pt-clock-digits--adjustable { padding-block: max(28px, .1em); }
 .pt-clock-adjust {
   position: absolute; inset-inline: 0; margin: auto; display: grid; place-items: center; width: max(44px, .7em); height: max(40px, .15em); padding: 0; border: 0; border-radius: var(--pt-radius-md); background: none;
   color: var(--pt-clock-control); cursor: pointer; font-size: inherit; opacity: 0; transition: opacity var(--pt-dur-fast) var(--pt-ease), color var(--pt-dur-fast) var(--pt-ease);

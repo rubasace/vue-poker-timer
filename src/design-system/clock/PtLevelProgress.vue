@@ -37,13 +37,13 @@ const stacks = computed(() => {
   </div>
 </template>
 <style>
-.pt-rack { --_chip: var(--pt-progress); display: flex; gap: .3em; width: 100%; height: 1em; font-size: max(3.4 * var(--pt-u), 22px); }
+.pt-rack { --_chip: var(--pt-progress); --_spot: color-mix(in srgb, var(--_chip) 30%, var(--pt-chip-pale)); display: flex; gap: .3em; width: 100%; height: 1em; font-size: max(3.2 * var(--pt-u), 22px * var(--pt-floor, 1)); }
 .pt-rack-stack { display: flex; gap: .07em; flex-basis: 0; min-width: 0; }
 .pt-rack-slot { position: relative; flex: 1; min-width: 0; overflow: hidden; border-radius: .09em; background: color-mix(in srgb, var(--pt-ink) 13%, transparent); }
 /* A chip from the side: clay above and below, and the pale spot pressed into its edge. */
 .pt-rack-chip {
   position: absolute; inset: 0; translate: 0 calc((1 - var(--_left)) * 100%);
-  background: linear-gradient(var(--_chip) 36%, color-mix(in srgb, var(--_chip) 30%, var(--pt-ink)) 36% 64%, var(--_chip) 64%);
+  background: linear-gradient(var(--_chip) 36%, var(--_spot) 36% 64%, var(--_chip) 64%);
   transition: translate var(--pt-dur-tick) linear, opacity var(--pt-dur-base) var(--pt-ease);
 }
 .pt-rack--urgent { --_chip: var(--pt-state-urgent); }

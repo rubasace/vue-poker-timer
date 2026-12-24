@@ -29,4 +29,5 @@ const value = computed(() => props.last ? 'Last level' : `${chips(props.small)} 
 .pt-next-label, .pt-next-note { font-size: var(--pt-stage-label); font-weight: var(--pt-weight-medium); line-height: 1.25; opacity: .8; }
 .pt-next-value { margin: 0; font-size: var(--pt-stage-value); font-weight: var(--pt-weight-bold); line-height: 1.15; }
 .pt-next-note { margin: 0; }
+.pt-next-aside { font-size: .68em; font-weight: var(--pt-weight-medium); opacity: .8; }
 </style>

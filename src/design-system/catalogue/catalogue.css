@@ -70,13 +70,9 @@ code { font-family: var(--pt-font-code); font-size: .88em; overflow-wrap: anywhe
 .cat-type-row dd { margin: 0; font-weight: var(--pt-weight-medium); }
 
 .cat-distance { max-width: 360px; }
-.cat-distance-view { display: grid; place-items: center; min-height: 440px; margin-top: var(--pt-space-4); padding: var(--pt-space-4); overflow: hidden; border-radius: var(--pt-radius-lg); background: var(--pt-surface-sunken); }
+.cat-distance-view { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 440px; margin-top: var(--pt-space-4); padding: var(--pt-space-4); overflow: hidden; border-radius: var(--pt-radius-lg); background: var(--pt-surface-sunken); }
 .cat-distance-screen { max-width: 100%; font-size: 0; transition: width var(--pt-dur-enter) var(--pt-ease-out); }
-/* As on the real screen: at this size the floors meant for a phone in the hand must not help. */
-.cat-distance-screen .pt-stage { --pt-stage-digits: calc(23 * var(--pt-u)); --pt-stage-blinds: calc(8.4 * var(--pt-u)); --pt-stage-value: calc(4.4 * var(--pt-u)); --pt-stage-title: calc(4 * var(--pt-u)); --pt-stage-label: calc(2.8 * var(--pt-u)); border-radius: 3px; }
-.cat-distance-screen .pt-rack { font-size: calc(3.4 * var(--pt-u)); }
-.cat-distance-screen .pt-clock { gap: calc(2 * var(--pt-u)); }
-.cat-distance-screen .pt-blinds { gap: calc(3 * var(--pt-u)); }
+.cat-distance-screen .pt-stage { border-radius: 3px; }
 
 .cat-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: var(--pt-space-7); }
 .cat-spaces { margin: var(--pt-space-3) 0 0; padding: 0; list-style: none; }
@@ -107,7 +103,7 @@ code { font-family: var(--pt-font-code); font-size: .88em; overflow-wrap: anywhe
 .cat-yours-fields .cat-fields { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
 .cat-hard { margin: 0; padding: var(--pt-space-3) var(--pt-space-4); border-radius: var(--pt-radius-md); background: var(--pt-warning-tint); color: var(--pt-warning); }
 .cat-details { margin-top: var(--pt-space-6); }
-.cat-details summary { display: inline-block; padding: 10px 2px; font-weight: var(--pt-weight-medium); cursor: pointer; }
+.cat-details summary { width: fit-content; padding: 10px 2px; font-weight: var(--pt-weight-medium); cursor: pointer; }
 .cat-scroll { overflow-x: auto; }
 .cat-table { width: 100%; max-width: 900px; border-collapse: collapse; text-align: start; }
 .cat-table :is(th, td) { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--pt-line); text-align: start; vertical-align: top; }
@@ -123,7 +119,7 @@ code { font-family: var(--pt-font-code); font-size: .88em; overflow-wrap: anywhe
 .cat-clocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pt-space-3); }
 .cat-demo .pt-stage { border-radius: var(--pt-radius-lg); box-shadow: 0 0 0 1px var(--pt-line); }
 .cat-clock-frame { height: auto; aspect-ratio: 16 / 8.4; }
-.cat-clock-frame--low { aspect-ratio: 16 / 6.4; }
+.cat-clock-frame--low { aspect-ratio: 16 / 7; min-height: 176px; }
 .cat-inset { position: absolute; inset: 0; margin: auto; align-content: center; padding-inline: calc(5 * var(--pt-u)); box-sizing: border-box; }
 .cat-clock-frame .pt-clock-digits.cat-inset { height: fit-content; }
 .cat-racks { height: 270px; }

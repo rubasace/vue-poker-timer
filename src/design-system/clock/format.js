@@ -20,11 +20,17 @@ export function speakClock(seconds) {
   return words.join(' ') || '0 seconds'
 }
 
-/** Chips: every digit up to `compactFrom`, then 1.5M. In full by default: the screen has room, and nobody has to work it out. */
+/** Chips, grouped the way the reader's language does it: every digit up to `compactFrom`, then 1.5M. In full by default: the screen has room, and nobody has to work it out. */
 export function formatChips(value, { compactFrom = Infinity, locale } = {}) {
   if (typeof value === 'string') return value
   const amount = Number(value) || 0
-  return new Intl.NumberFormat(locale, amount >= compactFrom ? { notation: 'compact', maximumFractionDigits: 1 } : { maximumFractionDigits: 2 }).format(amount)
+  return new Intl.NumberFormat(locale, amount >= compactFrom ? { notation: 'compact', maximumFractionDigits: 1 } : { maximumFractionDigits: 2, useGrouping: 'always' }).format(amount)
+}
+
+/** 1280 to '€1,280', the way the reader's language writes it. No cents unless there are some. */
+export function formatMoney(value, currency, locale) {
+  const cents = Number.isInteger(Number(value)) ? 0 : undefined
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: cents, maximumFractionDigits: cents, useGrouping: 'always' }).format(value)
 }
 
 /** 'paused' | 'urgent' | 'break' | 'running'. Paused wins: a stopped clock is the first thing a room must know. */

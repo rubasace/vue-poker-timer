@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { Coffee, Plus, Trash2, UserMinus } from '@lucide/vue'
-import { PtBlindsTable, PtButton, PtCard, PtStat, PtStepper, useConfirm, useToast } from '@/design-system'
+import { PtBlindsTable, PtButton, PtCard, PtStat, PtStepper, formatChips, useConfirm, useToast } from '@/design-system'
 import Specimen from '../Specimen.vue'
 
 const confirm = useConfirm()
@@ -37,7 +37,7 @@ async function clear() {
     <p class="cat-lead">The same components doing the two jobs that happen in a hurry: counting players, and fixing the structure.</p>
     <PtCard title="Live actions" class="cat-desk">
       <template #actions><PtButton variant="primary" :icon="UserMinus" :disabled="left <= 1" @click="knockOut">Knock out a player</PtButton></template>
-      <div class="cat-desk-figures"><PtStat panel label="Players left" :value="left" :note="`of ${now.entries}`"/><PtStat panel label="Average stack" :value="stack.toLocaleString()"/><PtStat panel label="Knock-outs" :value="now.out"/></div>
+      <div class="cat-desk-figures"><PtStat panel label="Players left" :value="left" :note="`of ${now.entries}`"/><PtStat panel label="Average stack" :value="formatChips(stack)"/><PtStat panel label="Knock-outs" :value="now.out"/></div>
       <div class="cat-steppers"><PtStepper v-model="now.entries" label="Entries" :min="Math.max(1, now.out - now.reentries + 1)"/><PtStepper v-model="now.reentries" label="Re-entries" :max="now.out" :min="Math.max(0, now.out - now.entries + 1)"/><PtStepper v-model="now.addons" label="Add-ons"/></div>
     </PtCard>
     <Specimen name="PtBlindsTable" code="<PtBlindsTable v-model=&quot;levels&quot; :current=&quot;levelIndex&quot; @remove=&quot;offerUndo&quot;/>">

@@ -7,6 +7,7 @@ import { GripVertical, Trash2 } from '@lucide/vue'
 import PtBadge from './PtBadge.vue'
 import PtIconButton from './PtIconButton.vue'
 import PtNumberField from './PtNumberField.vue'
+import { formatChips } from '../clock/format.js'
 
 defineProps({
   /** The index of the level being played (timerStore.levelIndex). */
@@ -95,7 +96,7 @@ function dragMove(event) {
         </div>
         <template v-if="!row.level.break">
           <div v-for="[key, title] in columns" :key="key" class="pt-blinds-cell" role="cell" :data-title="title">
-            <span v-if="readonly" class="pt-blinds-text">{{ (row.level[key] ?? 0).toLocaleString() }}</span>
+            <span v-if="readonly" class="pt-blinds-text">{{ formatChips(row.level[key]) }}</span>
             <PtNumberField v-else hide-label :label="`${title}, ${name(row)}`" :model-value="row.level[key] ?? 0" :step="100" @update:model-value="value => set(i, key, value)"/>
           </div>
         </template>
@@ -134,10 +135,10 @@ function dragMove(event) {
 @container (max-width: 599px) {
   .pt-blinds-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .pt-blinds-table .pt-blinds-row.pt-blinds-row { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: var(--pt-space-3); }
-  .pt-blinds-row .pt-blinds-name { grid-column: 1 / 3; grid-row: 1; }
-  .pt-blinds-row .pt-blinds-remove { grid-column: 3; grid-row: 1; justify-self: end; }
-  .pt-blinds-row .pt-blinds-cell--minutes { grid-column: 1; }
-  .pt-blinds-row:not(.pt-blinds-row--break) .pt-blinds-cell--minutes { grid-row: 3; }
+  .pt-blinds-row .pt-blinds-name { grid-column: 1; grid-row: 1; align-self: end; }
+  .pt-blinds-name + .pt-blinds-cell { grid-column: 1; grid-row: 2; }
+  .pt-blinds-row .pt-blinds-remove { grid-column: 3; grid-row: 1; place-self: end; margin-bottom: 3px; }
+  .pt-blinds-row .pt-blinds-cell.pt-blinds-cell--minutes { grid-column: 2; grid-row: 1; }
   .pt-blinds-cell::before { content: attr(data-title); display: block; margin-bottom: 3px; font-size: var(--pt-text-xs); color: var(--pt-ink-muted); }
   .pt-blinds-text, .pt-blinds-cell input { padding-inline: 0; text-align: start; }
 }

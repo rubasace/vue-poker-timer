@@ -1,5 +1,7 @@
 <script setup>
-/* A label, what it names, and one line under it: a hint, or the error in its place. The control gets its id and what describes it
+/* The shared box and the error in the hint's place are adapted from Sidevoice (ui/primitives/Field.tsx, Copyright 2026 Ruben Pahino,
+ * Apache-2.0) and changed: see ../NOTICE.md.
+ * A label, what it names, and one line under it: a hint, or the error in its place. The control gets its id and what describes it
  * through the slot. Text, number, select, colour and file fields already contain one. */
 import { computed, useId } from 'vue'
 import { CircleAlert } from '@lucide/vue'

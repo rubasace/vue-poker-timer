@@ -40,6 +40,7 @@ function close(toast) {
   font: var(--pt-weight-regular) var(--pt-text-md)/1.4 var(--pt-font); animation: pt-rise var(--pt-dur-enter) var(--pt-ease-out);
 }
 .pt-toast:focus-visible { outline: var(--pt-focus-ring); outline-offset: var(--pt-focus-offset); }
+.pt-toaster:focus-visible > .pt-toast:last-child { outline: var(--pt-focus-ring); outline-offset: var(--pt-focus-offset); }
 .pt-toast[data-state="closed"] { animation: pt-leave var(--pt-dur-exit) var(--pt-ease-in) forwards; }
 .pt-toast[data-swipe="move"] { translate: 0 var(--reka-toast-swipe-move-y); }
 .pt-toast--positive { --_tone: var(--pt-positive); }

@@ -39,4 +39,5 @@ const index = computed(() => props.options.findIndex(option => option.value === 
 @media (hover: hover) { .pt-segmented-item:not(:disabled):hover { color: var(--pt-ink); } }
 .pt-segmented-item:focus-visible { outline: var(--pt-focus-ring); outline-offset: 0; }
 .pt-segmented-item:disabled { color: var(--pt-line-strong); cursor: not-allowed; }
+@media (max-width: 480px) { .pt-segmented-item { padding-inline: 4px; font-size: var(--pt-text-sm); } }
 </style>

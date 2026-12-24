@@ -13,12 +13,20 @@ defineProps({
 })
 const open = defineModel('open', { type: Boolean, default: false })
 const slots = useSlots()
+
+/* A form opens on its first field, not on Close; on a touch screen that would bring the keyboard up over it. */
+function start(event) {
+  const field = matchMedia('(pointer: fine)').matches && event.currentTarget?.querySelector('.pt-dialog-body :is(input, textarea, .pt-select):not(:disabled)')
+  if (!field) return
+  event.preventDefault()
+  field.focus()
+}
 </script>
 <template>
   <DialogRoot v-model:open="open">
     <DialogPortal>
       <DialogOverlay class="pt-scrim"/>
-      <DialogContent class="pt-dialog" :class="`pt-dialog--${size}`" v-bind="description ? {} : { 'aria-describedby': undefined }">
+      <DialogContent class="pt-dialog" :class="`pt-dialog--${size}`" v-bind="description ? {} : { 'aria-describedby': undefined }" @open-auto-focus="start">
         <header class="pt-dialog-head">
           <DialogTitle class="pt-dialog-title">{{ title }}</DialogTitle>
           <DialogClose class="pt-button pt-button--ghost pt-button--md pt-icon-button" aria-label="Close"><X aria-hidden="true"/></DialogClose>

@@ -28,7 +28,7 @@ const blinds = computed(() => `${chips(props.small)} / ${chips(props.big)}`)
   </dl>
 </template>
 <style>
-.pt-blinds { display: grid; grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr); gap: max(3 * var(--pt-u), 18px); margin: 0; font-family: var(--pt-font); }
+.pt-blinds { display: grid; grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr); gap: max(3 * var(--pt-u), 18px * var(--pt-floor, 1)); margin: 0; font-family: var(--pt-font); }
 .pt-blinds--no-ante { grid-template-columns: minmax(0, 1fr); }
 .pt-blinds-part { min-width: 0; }
 .pt-blinds-label { font-size: var(--pt-stage-label); font-weight: var(--pt-weight-medium); line-height: 1.2; color: var(--pt-blinds-label); }

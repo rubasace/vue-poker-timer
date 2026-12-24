@@ -22,6 +22,7 @@
   --pt-state-urgent: var(--pt-spot-brick);
   --pt-on-state-urgent: var(--pt-white-0);
   --pt-progress: var(--pt-spot-cobalt);
+  --pt-chip-pale: var(--pt-white-0);
   --pt-chip-body: var(--pt-white-0);
   --pt-chip-spot: var(--pt-spot-cobalt);
   --pt-chip-spot-alt: var(--pt-spot-brick);

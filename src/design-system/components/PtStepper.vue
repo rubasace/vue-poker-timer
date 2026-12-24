@@ -37,7 +37,7 @@ const id = useId()
   </div>
 </template>
 <style>
-.pt-stepper { display: grid; gap: var(--pt-space-2); min-width: 0; font: var(--pt-weight-regular) var(--pt-text-md)/1.45 var(--pt-font); color: var(--pt-ink); }
+.pt-stepper { display: grid; align-content: start; gap: var(--pt-space-2); min-width: 0; font: var(--pt-weight-regular) var(--pt-text-md)/1.45 var(--pt-font); color: var(--pt-ink); }
 .pt-stepper-label { font-weight: var(--pt-weight-medium); text-align: center; }
 .pt-stepper-row { display: flex; align-items: center; justify-content: space-between; gap: var(--pt-space-2); }
 .pt-stepper-value {

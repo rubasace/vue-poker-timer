@@ -36,7 +36,7 @@ export { default as PtStat } from './clock/PtStat.vue'
 
 export { useConfirm } from './components/confirm.js'
 export { useToast } from './components/toast.js'
-export { clockState, formatChips, formatClock } from './clock/format.js'
+export { clockState, formatChips, formatClock, formatMoney } from './clock/format.js'
 
 export { defaultTheme, themes } from './theme/themes.js'
 export { overridable, overrideGroups } from './theme/overrides.js'

@@ -37,8 +37,8 @@ const plate = computed(() => ({
   </section>
 </template>
 <style>
-.pt-clock { display: grid; gap: max(2 * var(--pt-u), 14px); min-width: 0; font-family: var(--pt-font); }
-.pt-clock-head { display: flex; align-items: center; justify-content: space-between; gap: max(1.5 * var(--pt-u), 10px); min-height: calc(var(--pt-stage-title) * 1.5); }
+.pt-clock { display: grid; grid-template-columns: minmax(0, 1fr); gap: max(1.6 * var(--pt-u), 12px * var(--pt-floor, 1)); min-width: 0; font-family: var(--pt-font); }
+.pt-clock-head { display: flex; align-items: center; justify-content: space-between; gap: max(1.5 * var(--pt-u), 10px * var(--pt-floor, 1)); min-height: calc(var(--pt-stage-title) * 1.4); }
 .pt-clock-title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--pt-stage-title); font-weight: var(--pt-weight-bold); font-stretch: var(--pt-width-wide); line-height: 1.15; color: var(--pt-clock-level); }
 .pt-clock--break .pt-clock-title { color: var(--pt-state-break); }
 .pt-clock-plate {

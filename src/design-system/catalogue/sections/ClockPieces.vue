@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
-import { PtBlinds, PtClock, PtClockDigits, PtEventTitle, PtLevelProgress, PtNextBreak, PtNextLevel, PtStage, PtStat } from '@/design-system'
+import { PtBlinds, PtClock, PtClockDigits, PtEventTitle, PtLevelProgress, PtNextBreak, PtNextLevel, PtStage, PtStat, formatChips, formatMoney } from '@/design-system'
 import Specimen from '../Specimen.vue'
 
 const states = [
@@ -55,8 +55,8 @@ onUnmounted(() => clearInterval(timer))
       <template #when>What a player looks for after the time and the blinds. Smaller, and never under the stage’s smallest size.</template>
       <PtStage class="cat-facts"><div class="cat-facts-in">
         <PtNextLevel :small="500" :big="1000" :ante="1000" :minutes="20"/><PtNextBreak :seconds="3466" :minutes="15"/><PtStat label="Players" value="23" note="of 64"/>
-        <PtNextLevel :small="1500000" :big="3000000" :ante="3000000" :minutes="20"/><PtNextBreak/><PtStat label="Prize pool" value="€1,250,000"/>
-        <PtNextLevel last/><PtStat label="Average stack" value="69,565"/><PtEventTitle name="Friday Deepstack" series="Winter League"/>
+        <PtNextLevel :small="1500000" :big="3000000" :ante="3000000" :minutes="20"/><PtNextBreak/><PtStat label="Prize pool" :value="formatMoney(1250000, 'EUR')"/>
+        <PtNextLevel last/><PtStat label="Average stack" :value="formatChips(69565)"/><PtEventTitle name="Friday Deepstack" series="Winter League"/>
       </div></PtStage>
     </Specimen>
   </section>

@@ -16,11 +16,12 @@ const props = defineProps({
   step: { type: Number, default: 1 },
   currency: { type: String, default: '' },
   unit: { type: String, default: '' },
-  locale: { type: String, default: undefined }
+  /** The browser's language unless given: it decides the decimal and grouping signs, typed and shown. */
+  locale: { type: String, default: () => navigator.language }
 })
 /** Null while the field is empty. */
 const model = defineModel({ type: Number, default: null })
-const format = computed(() => props.currency ? { style: 'currency', currency: props.currency, minimumFractionDigits: 0 } : { maximumFractionDigits: 2 })
+const format = computed(() => ({ useGrouping: 'always', ...props.currency ? { style: 'currency', currency: props.currency, minimumFractionDigits: 0 } : { maximumFractionDigits: 2 } }))
 </script>
 <template>
   <PtField v-slot="{ control }" v-bind="{ label, hint, error, hideLabel, disabled }">

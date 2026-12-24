@@ -37,7 +37,8 @@ const checked = computed({
 .pt-choice { display: flex; align-items: flex-start; gap: 10px; min-width: 0; font: var(--pt-weight-regular) var(--pt-text-md)/1.45 var(--pt-font); color: var(--pt-ink); }
 .pt-choice-label { cursor: pointer; }
 .pt-choice-hint { margin: 0; font-size: var(--pt-text-sm); color: var(--pt-ink-muted); }
-.pt-choice[data-disabled] :is(.pt-choice-label, .pt-choice-hint) { color: var(--pt-line-strong); cursor: not-allowed; }
+/* Its hint keeps its colour: it is where the reason is. */
+.pt-choice[data-disabled] .pt-choice-label { color: var(--pt-line-strong); cursor: not-allowed; }
 .pt-checkbox {
   position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin: 1px 0 0; padding: 0;
   border: 1.5px solid var(--pt-line-strong); border-radius: var(--pt-radius-sm); background: var(--pt-surface-sunken); color: var(--pt-on-accent); cursor: pointer;

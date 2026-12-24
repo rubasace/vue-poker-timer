@@ -30,6 +30,7 @@ watch(look, measure, { deep: true })
 /* A 55-inch television is 1.218 m wide. Someone 60 cm from this page sees a picture `width` wide as they would see it from there. */
 const metres = ref(6)
 const width = computed(() => Math.round(1.218 * 0.6 / metres.value * 3780))
+const narrow = computed(() => width.value > document.documentElement.clientWidth - 64)
 const axis = ref(100)
 
 const spaces = [4, 8, 12, 16, 24, 32, 48, 72]
@@ -53,7 +54,7 @@ const moved = ref(false)
         </ul>
       </div>
     </div>
-    <p class="cat-note cat-block-note">Ratios are measured on this page as it is now, against {{ '' }}<code>surface</code>, and against <code>canvas</code> for the clock’s states.</p>
+    <p class="cat-note cat-block-note">Ratios are measured on this page as it is now, against <code>surface</code>, and against <code>canvas</code> for the clock’s states.</p>
 
     <h3 class="cat-h3 cat-block">Type</h3>
     <div class="cat-type">
@@ -69,9 +70,10 @@ const moved = ref(false)
     </div>
 
     <h3 class="cat-h3 cat-block">From the back of the room</h3>
-    <p class="cat-note cat-block-note">This is the size a 55-inch television looks from there, if you are about 60 cm from this page. The stage’s sizes are all percentages of its width, and none goes under 2.8%: at six metres that is still text you would read in a newspaper.</p>
+    <p class="cat-note cat-block-note">This is the size a 55-inch television looks from there, if you are about 60 cm from this page. The stage’s sizes are all percentages of its width, and none goes under 2.6%: at six metres that is still the size of this paragraph, or near it.</p>
     <PtSegmented v-model="metres" class="cat-distance" label="Distance" :options="[3, 6, 9, 12].map(value => ({ value, label: `${value} m` }))"/>
-    <div class="cat-distance-view"><div class="cat-distance-screen" :style="{ width: `${width}px` }"><DemoStage/></div></div>
+    <p v-if="narrow" class="cat-note">Your screen is narrower than that: here it is drawn smaller than it would look.</p>
+    <div class="cat-distance-view"><div class="cat-distance-screen" :style="{ width: `${width}px` }"><DemoStage miniature/></div></div>
 
     <div class="cat-pair cat-block">
       <div>

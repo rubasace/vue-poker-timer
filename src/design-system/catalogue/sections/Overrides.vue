@@ -59,6 +59,7 @@ function bring(found, from) {
   setLook(found)
   toast({ title: `Brought ${count(found)}`, description: `From ${from}.`, tone: 'positive', action: { label: 'Undo', run: () => setLook(before) } })
 }
+const bringSaved = () => bring(readLegacyStorage(localStorage), 'the clock in this browser')
 const example = () => bring({
   overrides: { clockDigits: '#ffe08a', clockLevel: '#7fd1ff', blindsLabel: '#7fd1ff', statLabel: '#7fd1ff', progress: '#ff7ab8', statePaused: '#8a1f4f', eventName: '#0b5404' },
   background: { type: 'gradient', value: 'linear-gradient(160deg, #1b1033 0%, #0a0a14 100%)' }
@@ -84,9 +85,9 @@ function save() {
     <p class="cat-lead">Today’s fourteen colours and the background, each on its role, plus three new ones. Change one and the whole page follows. What nobody changes keeps coming from the theme, so switching themes still works.</p>
     <div class="cat-yours">
       <div class="cat-yours-preview">
-        <DemoStage :seconds="754"/>
+        <DemoStage miniature :seconds="754"/>
         <div class="cat-row">
-          <PtButton :icon="FolderDown" @click="bring(readLegacyStorage(localStorage), 'the clock in this browser')">Bring my saved colours</PtButton>
+          <PtButton :icon="FolderDown" @click="bringSaved">Bring my saved colours</PtButton>
           <PtButton :icon="Paintbrush" @click="example">Try an example</PtButton>
           <PtButton :icon="Download" @click="save">Export</PtButton>
           <PtButton variant="ghost" destructive @click="clearLook">Back to the theme</PtButton>

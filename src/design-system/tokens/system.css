@@ -21,16 +21,6 @@
   --pt-text-xl: 1.5rem;       /* 24: section titles, a stat in a panel */
   --pt-text-2xl: 2.25rem;     /* 36: a stepper's number */
 
-  /* The room: what players read from several metres. --pt-u is 1% of the stage's width, or of the width a
-   * 16:9 picture of its height would have, so the whole screen scales as one; it needs a PtStage around it.
-   * At 1920x1080 one unit is 19.2px. The floors are for a phone held in the hand. */
-  --pt-u: min(1cqw, 1.7778cqh);
-  --pt-stage-digits: max(23 * var(--pt-u), 5.5rem);
-  --pt-stage-blinds: max(8.4 * var(--pt-u), 2.5rem);
-  --pt-stage-value: max(4.4 * var(--pt-u), 1.625rem);
-  --pt-stage-title: max(4 * var(--pt-u), 1.375rem);
-  --pt-stage-label: max(2.8 * var(--pt-u), .9375rem);   /* the smallest text on the stage */
-
   /* Space: these and no other. */
   --pt-space-1: 4px;
   --pt-space-2: 8px;
@@ -89,4 +79,16 @@
 /* Reduced motion: nothing moves or drains; colours still change, quickly. */
 @media (prefers-reduced-motion: reduce) {
   :where(:root) { --pt-dur-press: 0ms; --pt-dur-base: 80ms; --pt-dur-enter: 80ms; --pt-dur-tick: 0ms; --pt-spring-dur: 0ms; }
+}
+
+/* The room: what players read from several metres. --pt-u is 1% of the stage's width, or of the width a 16:9 picture of its height
+ * would have, so the whole screen scales as one; it needs a PtStage around it. At 1920x1080 one unit is 19.2px. The floors are for a
+ * phone held in the hand; a miniature (a theme's preview) turns them off with --pt-floor: 0, so these resolve on the stage. */
+:where(:root, .pt-stage) {
+  --pt-u: min(1cqw, 1.7778cqh);
+  --pt-stage-digits: max(20 * var(--pt-u), 5.5rem * var(--pt-floor, 1));
+  --pt-stage-blinds: max(7.6 * var(--pt-u), 2.25rem * var(--pt-floor, 1));
+  --pt-stage-value: max(3.8 * var(--pt-u), 1.5rem * var(--pt-floor, 1));
+  --pt-stage-title: max(4 * var(--pt-u), 1.375rem * var(--pt-floor, 1));
+  --pt-stage-label: max(2.6 * var(--pt-u), .9375rem * var(--pt-floor, 1));   /* the smallest text on the stage */
 }

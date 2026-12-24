@@ -1,5 +1,5 @@
-/* Layer 2, the part themes and people change: roles. A theme file must set the ones listed in
- * ../themes/README.md; those below are worked out from them, and a theme or a person's override may set any.
+/* Layer 2, the part themes and people change: roles. A theme file must set the ones
+ * ../themes/hundred.css sets (the test says which are missing); those below are worked out from them, and a theme or a person's override may set any.
  * They are declared on every themed element, not once at the root: var() resolves where it is declared, so an
  * accent overridden on an element reaches its hover, its tint and the labels that default to it
  * (the reason is Arao's, see its docs/reference/theme-tokens.md). */
@@ -28,6 +28,7 @@
   --pt-stat-value: var(--pt-ink);
   --pt-next-value: var(--pt-ink);
   --pt-progress: var(--pt-positive);
+  --pt-chip-pale: var(--pt-ink);          /* what the spot on a chip's edge is lightened with */
   --pt-clock-control: var(--pt-ink-muted);
   --pt-clock-control-hover: var(--pt-accent);
   --pt-state-paused: var(--pt-ink);
