@@ -13,7 +13,8 @@ const START_TIMEOUT_MS = 1000
 const PLAY_MS = 5000
 
 async function playSound(audio) {
-    // A tab that was never visible may neither play nor fail; pausing makes play() reject
+    // It may be loading, or never start in a tab that was never visible. Pausing makes play() reject
+    // with AbortError, so another tab can try meanwhile; the loading goes on.
     const timeout = setTimeout(() => audio.pause(), START_TIMEOUT_MS)
     try {
         await audio.play()

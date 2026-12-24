@@ -10,6 +10,7 @@
  *  - startTime    instant (ms) the tournament started, 0 if it hasn't
  *  - levelEnd     {at, isBreak} of the last level that ran out, null if none
  *  - oneMinuteAt  instant (ms) of the current "one minute left" cue, null if there is none
+ *  - copied       only in a state copied from the previous version, see oldClock.js
  */
 
 export const ONE_MINUTE = 60 * 1000
@@ -102,12 +103,14 @@ export function adjust(state, seconds, now) {
     return run(dropFutureCue(state, now), now + remaining, Math.ceil(remaining / 1000) >= 60)
 }
 
-/** Moves to another level, from its beginning. Out of bounds it does nothing. */
+/**
+ * Moves to another level, from its beginning. At either end it does nothing. If the structure has
+ * become shorter than the current level, it counts from the last one.
+ */
 export function changeLevel(state, levels, delta, now) {
-    const levelIndex = state.levelIndex + delta
-    return levelIndex < 0 || levelIndex > levels.length - 1
-        ? state
-        : startLevel(state, levels, levelIndex, now)
+    const last = Math.max(levels.length - 1, 0)
+    const levelIndex = Math.min(Math.max(Math.min(state.levelIndex, last) + delta, 0), last)
+    return levelIndex === state.levelIndex ? state : startLevel(state, levels, levelIndex, now)
 }
 
 /**

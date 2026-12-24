@@ -119,6 +119,21 @@ describe('actions', () => {
     })
 })
 
+describe('structure shorter than the current level', () => {
+    const beyond = fromStatus({levelIndex: 5, levelTimer: 100}, levels, T0)
+
+    it('steps from the last level', () => {
+        expect(changeLevel(beyond, levels, -1, T0)).toMatchObject({levelIndex: 2, remaining: 20 * MINUTE})
+        expect(changeLevel(beyond, levels, 1, T0)).toMatchObject({levelIndex: 3, remaining: MINUTE})
+        expect(changeLevel(beyond, levels.slice(0, 1), -1, T0)).toMatchObject({levelIndex: 0, remaining: 10 * MINUTE})
+    })
+
+    it('copes with no levels', () => {
+        expect(changeLevel(fresh(), [], 1, T0).levelIndex).toBe(0)
+        expect(changeLevel(beyond, [], -1, T0)).toMatchObject({levelIndex: 0, remaining: 0})
+    })
+})
+
 describe('state from the previous version', () => {
     const status = {levelIndex: 2, levelTimer: 754}
 

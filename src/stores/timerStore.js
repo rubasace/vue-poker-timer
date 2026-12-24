@@ -4,10 +4,12 @@ import {useTournamentInfoStore} from "@/stores/tournamentInfoStore.js"
 import {extractClockParts, formatClockValue} from "@/util/formatUtils.js";
 import * as clock from "@/util/clock.js";
 import {exclusively, readJson} from "@/util/crossTab.js";
+import {copyOldClock, dropCopyOnceStarted, oldClockUsed} from "@/util/oldClock.js";
+import {startTicker} from "@/util/ticker.js";
 
 const KEY = 'vue-poker-timer-clock'
 
-// Keys of the previous version. They are read once and left alone: another tab may still need them.
+// Keys of the previous version. They are never written: another tab may still be using them.
 const readOldStatus = () => ({
     levelIndex: readJson(localStorage, 'vue-poker-timer-level-index'),
     levelTimer: readJson(localStorage, 'vue-poker-timer-level-timer'),
@@ -58,18 +60,28 @@ export const useTimerStore = defineStore('timerStore', () => {
             savedJson = json
             saved.value = stored
         } else {
-            write(clock.fromStatus(readOldStatus(), levels(), now.value))
+            write(copyOldClock(readOldStatus(), levels(), now.value))
         }
     }
 
     // Every change starts from what is saved at that moment, one tab at a time
     const update = (change = state => state) => exclusively(KEY, () => {
         read()
-        const newState = change(clock.settle(saved.value, levels(), now.value), now.value)
+        const settled = clock.settle(saved.value, levels(), now.value)
+        const newState = change(settled, now.value)
         if (newState !== saved.value) {
-            write(newState)
+            write(newState === settled ? newState : dropCopyOnceStarted(newState))
         }
     })
+
+    // A tournament may have been started in a tab of the previous version after its clock was copied
+    const load = () => {
+        read()
+        const oldStatus = readOldStatus()
+        if (oldClockUsed(saved.value, oldStatus, levels(), now.value)) {
+            write(copyOldClock(oldStatus, levels(), now.value))
+        }
+    }
 
     const tick = () => {
         read()
@@ -106,23 +118,18 @@ export const useTimerStore = defineStore('timerStore', () => {
         }
     }
 
-    let interval = null
-    let worker = null
+    let stopTicker = null
 
-    onBeforeMount(read)
+    onBeforeMount(load)
 
     onMounted(() => {
         window.addEventListener('storage', tick)
-        interval = setInterval(tick, 100)
-        // Keeps the sounds on time while the page is hidden. The time shown doesn't depend on it.
-        worker = new Worker(new URL('../util/tickWorker.js', import.meta.url))
-        worker.onmessage = tick
+        stopTicker = startTicker(tick)
     })
 
     onBeforeUnmount(() => {
         window.removeEventListener('storage', tick)
-        clearInterval(interval)
-        worker?.terminate()
+        stopTicker?.()
     })
 
     return {
