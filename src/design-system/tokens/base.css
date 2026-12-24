@@ -1,0 +1,7 @@
+/* The font (bundled: the clock works offline) and what every component starts from. */
+@import "@fontsource-variable/georama/standard.css";
+
+/* The app's own base.css puts `* { font-weight: normal }`: inside a component weight and width come from its parent. */
+[class^="pt-"], [class*=" pt-"] { box-sizing: border-box; font-weight: inherit; font-stretch: inherit; }
+
+.pt-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

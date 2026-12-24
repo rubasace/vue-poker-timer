@@ -1,0 +1,30 @@
+/* Ten: the blue 10. Yellow on blue is the pair every kind of colour vision tells apart, so this is the theme to
+ * pick for a washed-out projector or a mixed crowd. */
+[data-pt-theme="ten"] {
+  color-scheme: dark;
+  --pt-canvas: var(--pt-blue-900);
+  --pt-surface: var(--pt-blue-850);
+  --pt-surface-raised: var(--pt-blue-800);
+  --pt-surface-sunken: var(--pt-blue-950);
+  --pt-ink: var(--pt-blue-50);
+  --pt-ink-muted: var(--pt-blue-300);
+  --pt-line: var(--pt-blue-700);
+  --pt-line-strong: var(--pt-blue-500);
+  --pt-accent: var(--pt-spot-butter);
+  --pt-on-accent: var(--pt-blue-950);
+  --pt-positive: var(--pt-spot-mint);
+  --pt-on-positive: var(--pt-blue-950);
+  --pt-warning: var(--pt-spot-tangerine);
+  --pt-on-warning: var(--pt-blue-950);
+  --pt-danger: var(--pt-spot-rose);
+  --pt-on-danger: var(--pt-blue-950);
+  --pt-state-break: var(--pt-spot-mint);
+  --pt-on-state-break: var(--pt-blue-950);
+  --pt-state-urgent: var(--pt-spot-tangerine);
+  --pt-on-state-urgent: var(--pt-blue-950);
+  --pt-progress: var(--pt-spot-azure);
+  --pt-chip-body: var(--pt-blue-body);
+  --pt-chip-spot: var(--pt-spot-butter);
+  --pt-chip-spot-alt: var(--pt-blue-50);
+  --pt-shadow-rgb: 2 6 24;
+}

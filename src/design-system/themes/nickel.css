@@ -1,0 +1,29 @@
+/* Nickel: the red 5. The room is oxblood, so nothing on it can warn in red: the last minute is butter. */
+[data-pt-theme="nickel"] {
+  color-scheme: dark;
+  --pt-canvas: var(--pt-red-900);
+  --pt-surface: var(--pt-red-850);
+  --pt-surface-raised: var(--pt-red-800);
+  --pt-surface-sunken: var(--pt-red-950);
+  --pt-ink: var(--pt-red-50);
+  --pt-ink-muted: var(--pt-red-300);
+  --pt-line: var(--pt-red-700);
+  --pt-line-strong: var(--pt-red-500);
+  --pt-accent: var(--pt-spot-sky);
+  --pt-on-accent: var(--pt-red-950);
+  --pt-positive: var(--pt-spot-mint);
+  --pt-on-positive: var(--pt-red-950);
+  --pt-warning: var(--pt-spot-butter);
+  --pt-on-warning: var(--pt-red-950);
+  --pt-danger: var(--pt-spot-rose);
+  --pt-on-danger: var(--pt-red-950);
+  --pt-state-break: var(--pt-spot-mint);
+  --pt-on-state-break: var(--pt-red-950);
+  --pt-state-urgent: var(--pt-spot-butter);
+  --pt-on-state-urgent: var(--pt-red-950);
+  --pt-progress: var(--pt-spot-sky);
+  --pt-chip-body: var(--pt-red-body);
+  --pt-chip-spot: var(--pt-red-50);
+  --pt-chip-spot-alt: var(--pt-spot-sky);
+  --pt-shadow-rgb: 18 0 3;
+}

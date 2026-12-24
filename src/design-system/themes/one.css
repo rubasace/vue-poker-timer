@@ -1,0 +1,29 @@
+/* One: the white 1. For a table by a window, and for setting an event up in daylight. */
+[data-pt-theme="one"] {
+  color-scheme: light;
+  --pt-canvas: var(--pt-white-100);
+  --pt-surface: var(--pt-white-0);
+  --pt-surface-raised: var(--pt-white-0);
+  --pt-surface-sunken: var(--pt-white-200);
+  --pt-ink: var(--pt-white-950);
+  --pt-ink-muted: var(--pt-white-700);
+  --pt-line: var(--pt-white-300);
+  --pt-line-strong: var(--pt-white-500);
+  --pt-accent: var(--pt-spot-cobalt);
+  --pt-on-accent: var(--pt-white-0);
+  --pt-positive: var(--pt-spot-pine);
+  --pt-on-positive: var(--pt-white-0);
+  --pt-warning: var(--pt-spot-ochre);
+  --pt-on-warning: var(--pt-white-0);
+  --pt-danger: var(--pt-spot-brick);
+  --pt-on-danger: var(--pt-white-0);
+  --pt-state-break: var(--pt-spot-pine);
+  --pt-on-state-break: var(--pt-white-0);
+  --pt-state-urgent: var(--pt-spot-brick);
+  --pt-on-state-urgent: var(--pt-white-0);
+  --pt-progress: var(--pt-spot-cobalt);
+  --pt-chip-body: var(--pt-white-0);
+  --pt-chip-spot: var(--pt-spot-cobalt);
+  --pt-chip-spot-alt: var(--pt-spot-brick);
+  --pt-shadow-rgb: 24 34 48;
+}

@@ -1,0 +1,28 @@
+/* Quarter: the green 25. Baize without the brass: butter and sky spots on a deep green. */
+[data-pt-theme="quarter"] {
+  color-scheme: dark;
+  --pt-canvas: var(--pt-green-900);
+  --pt-surface: var(--pt-green-850);
+  --pt-surface-raised: var(--pt-green-800);
+  --pt-surface-sunken: var(--pt-green-950);
+  --pt-ink: var(--pt-green-50);
+  --pt-ink-muted: var(--pt-green-300);
+  --pt-line: var(--pt-green-700);
+  --pt-line-strong: var(--pt-green-500);
+  --pt-accent: var(--pt-spot-butter);
+  --pt-on-accent: var(--pt-green-950);
+  --pt-positive: var(--pt-spot-mint);
+  --pt-on-positive: var(--pt-green-950);
+  --pt-warning: var(--pt-spot-tangerine);
+  --pt-on-warning: var(--pt-green-950);
+  --pt-danger: var(--pt-spot-rose);
+  --pt-on-danger: var(--pt-green-950);
+  --pt-state-break: var(--pt-spot-sky);
+  --pt-on-state-break: var(--pt-green-950);
+  --pt-state-urgent: var(--pt-spot-tangerine);
+  --pt-on-state-urgent: var(--pt-green-950);
+  --pt-chip-body: var(--pt-green-body);
+  --pt-chip-spot: var(--pt-spot-butter);
+  --pt-chip-spot-alt: var(--pt-green-50);
+  --pt-shadow-rgb: 0 12 8;
+}

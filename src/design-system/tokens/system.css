@@ -1,0 +1,92 @@
+/* Layer 2, the part no theme changes: type, space, shape, motion and the big screen's sizes.
+ * The motion scale and its springs, the focus ring and the control heights are adapted from Sidevoice
+ * (sidevoice-web, apps/web/src/ui/styles/tokens.css, Copyright 2026 Ruben Pahino, Apache-2.0) and changed:
+ * see ../NOTICE.md. The zero-specificity :where(:root) is Arao's (araojs, src/styles/tokens.css). */
+:where(:root) {
+  /* Type. One family. Its width axis is the tool: a long value gets narrower before it gets smaller. */
+  --pt-font: "Georama Variable", system-ui, sans-serif;
+  --pt-font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pt-width-wide: 125%;      /* the clock, titles */
+  --pt-width-normal: 100%;    /* everything read up close */
+  --pt-width-narrow: 68%;     /* as far as a value is condensed before it shrinks */
+  --pt-weight-regular: 420;
+  --pt-weight-medium: 560;
+  --pt-weight-bold: 700;
+
+  /* The desk: what the director reads at arm's length. */
+  --pt-text-xs: .75rem;       /* 12: the floor; table heads, units */
+  --pt-text-sm: .8125rem;     /* 13: hints, errors */
+  --pt-text-md: .9375rem;     /* 15: body, controls */
+  --pt-text-lg: 1.125rem;     /* 18: card and dialog titles */
+  --pt-text-xl: 1.5rem;       /* 24: section titles, a stat in a panel */
+  --pt-text-2xl: 2.25rem;     /* 36: a stepper's number */
+
+  /* The room: what players read from several metres. --pt-u is 1% of the stage's width, or of the width a
+   * 16:9 picture of its height would have, so the whole screen scales as one; it needs a PtStage around it.
+   * At 1920x1080 one unit is 19.2px. The floors are for a phone held in the hand. */
+  --pt-u: min(1cqw, 1.7778cqh);
+  --pt-stage-digits: max(23 * var(--pt-u), 5.5rem);
+  --pt-stage-blinds: max(8.4 * var(--pt-u), 2.5rem);
+  --pt-stage-value: max(4.4 * var(--pt-u), 1.625rem);
+  --pt-stage-title: max(4 * var(--pt-u), 1.375rem);
+  --pt-stage-label: max(2.8 * var(--pt-u), .9375rem);   /* the smallest text on the stage */
+
+  /* Space: these and no other. */
+  --pt-space-1: 4px;
+  --pt-space-2: 8px;
+  --pt-space-3: 12px;
+  --pt-space-4: 16px;
+  --pt-space-5: 24px;
+  --pt-space-6: 32px;
+  --pt-space-7: 48px;
+  --pt-space-8: 72px;
+
+  /* Shape. Two families: an inlay's corner for what holds something, and round for what is a chip. */
+  --pt-radius-sm: 4px;
+  --pt-radius-md: 7px;        /* controls */
+  --pt-radius-lg: 12px;       /* cards, dialogs */
+  --pt-radius-round: 999px;
+
+  --pt-border: 1px;
+  --pt-border-strong: 2px;
+
+  /* Controls. */
+  --pt-control-sm: 32px;
+  --pt-control-md: 40px;
+  --pt-control-lg: 52px;
+
+  /* What floats, in the order it stacks. */
+  --pt-z-dialog: 1100;
+  --pt-z-popover: 1200;
+  --pt-z-toast: 1300;
+  --pt-z-tooltip: 1400;
+
+  /* Motion. Closing is quicker than opening. Springs are for position only; colour takes a plain curve. */
+  --pt-dur-press: 60ms;
+  --pt-dur-exit: 100ms;
+  --pt-dur-fast: 120ms;       /* hover, a colour */
+  --pt-dur-base: 180ms;       /* a menu, a tooltip */
+  --pt-dur-enter: 240ms;      /* a dialog, a toast */
+  --pt-dur-tick: 1000ms;      /* the clock's own second: a chip being spent */
+  --pt-ease: cubic-bezier(.2, 0, 0, 1);
+  --pt-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --pt-ease-in: cubic-bezier(.3, 0, .8, .15);
+  --pt-spring: cubic-bezier(.3, 1.15, .55, 1);
+  --pt-spring-dur: 260ms;
+
+  --pt-focus-ring: 2px solid var(--pt-focus);
+  --pt-focus-offset: 2px;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :where(:root) {
+    --pt-spring: linear(0, 0.026, 0.093, 0.184, 0.287, 0.394, 0.499, 0.596, 0.683, 0.76, 0.825, 0.878, 0.922, 0.955, 0.981, 1, 1.013, 1.021, 1.026, 1.028, 1.028, 1.027, 1.024, 1.022, 1.019, 1.016, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
+  }
+}
+/* A finger needs more than a pointer does; 16px keeps iOS from zooming into a field. */
+@media (pointer: coarse) {
+  :where(:root) { --pt-control-sm: 40px; --pt-control-md: 46px; --pt-control-lg: 56px; --pt-text-md: 1rem; --pt-text-sm: .875rem; }
+}
+/* Reduced motion: nothing moves or drains; colours still change, quickly. */
+@media (prefers-reduced-motion: reduce) {
+  :where(:root) { --pt-dur-press: 0ms; --pt-dur-base: 80ms; --pt-dur-enter: 80ms; --pt-dur-tick: 0ms; --pt-spring-dur: 0ms; }
+}
