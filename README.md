@@ -29,3 +29,12 @@ npm run dev
 ```sh
 npm run build
 ```
+
+### Design system
+
+Tokens, themes and components live in `src/design-system`; [DESIGN.md](DESIGN.md) explains them. The catalogue is an internal
+page, never part of `npm run build`: see it with `npm run dev`, at `/internal/design-system.html`, or build it apart with `npm run build:internal`.
+
+```sh
+npm run test:design-system
+```

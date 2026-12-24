@@ -1,0 +1,30 @@
+/* One: the white 1. For a table by a window, and for setting an event up in daylight. */
+[data-pk-theme="one"] {
+  color-scheme: light;
+  --pk-canvas: var(--pk-white-100);
+  --pk-surface: var(--pk-white-0);
+  --pk-surface-raised: var(--pk-white-0);
+  --pk-surface-sunken: var(--pk-white-200);
+  --pk-ink: var(--pk-white-950);
+  --pk-ink-muted: var(--pk-white-700);
+  --pk-line: var(--pk-white-300);
+  --pk-line-strong: var(--pk-white-500);
+  --pk-accent: var(--pk-spot-cobalt);
+  --pk-on-accent: var(--pk-white-0);
+  --pk-positive: var(--pk-spot-pine);
+  --pk-on-positive: var(--pk-white-0);
+  --pk-warning: var(--pk-spot-ochre);
+  --pk-on-warning: var(--pk-white-0);
+  --pk-danger: var(--pk-spot-brick);
+  --pk-on-danger: var(--pk-white-0);
+  --pk-state-break: var(--pk-spot-pine);
+  --pk-on-state-break: var(--pk-white-0);
+  --pk-state-urgent: var(--pk-spot-brick);
+  --pk-on-state-urgent: var(--pk-white-0);
+  --pk-progress: var(--pk-spot-cobalt);
+  --pk-chip-pale: var(--pk-white-0);
+  --pk-chip-body: var(--pk-white-0);
+  --pk-chip-spot: var(--pk-spot-cobalt);
+  --pk-chip-spot-alt: var(--pk-spot-brick);
+  --pk-shadow-rgb: 24 34 48;
+}

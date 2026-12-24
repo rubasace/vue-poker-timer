@@ -1,0 +1,13 @@
+/* The font (bundled: the clock works offline) and what every component starts from. */
+@import "@fontsource-variable/georama/standard.css";
+
+/* The app's own base.css puts `* { font-weight: normal }`: inside a component weight and width come from its parent. */
+[class^="pk-"], [class*=" pk-"] { box-sizing: border-box; font-weight: inherit; font-stretch: inherit; }
+
+.pk-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Movements more than one component makes. With reduced motion they only fade (each component says so). */
+@keyframes pk-show { from { opacity: 0; } }
+@keyframes pk-pop { from { opacity: 0; scale: .96; } }
+@keyframes pk-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes pk-leave { to { opacity: 0; } }

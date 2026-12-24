@@ -1,0 +1,66 @@
+/* Layer 1: raw values. A palette per clay body, and the edge-spot colours.
+ * Nothing but a theme file (themes/*.css) reads these: components never do.
+ * The higher the number, the darker; steps were picked in OKLCH and written as hex, because the browser
+ * of a television is often older than the laptop beside it. */
+:where(:root) {
+  --pk-black-50: #f4f3f0;
+  --pk-black-300: #b7bbc0;
+  --pk-black-500: #777c83;
+  --pk-black-700: #393e42;
+  --pk-black-800: #222528;
+  --pk-black-850: #191b1e;
+  --pk-black-900: #101215;
+  --pk-black-950: #0a0b0d;
+
+  --pk-green-50: #f1f8eb;
+  --pk-green-300: #afd1bd;
+  --pk-green-500: #5d9781;
+  --pk-green-700: #215848;
+  --pk-green-800: #0b3d2f;
+  --pk-green-850: #023225;
+  --pk-green-900: #00261c;
+  --pk-green-950: #001c13;
+  --pk-green-body: #00764f;
+
+  --pk-red-50: #fff2ee;
+  --pk-red-300: #eabebc;
+  --pk-red-500: #c97276;
+  --pk-red-700: #822a33;
+  --pk-red-800: #5d131e;
+  --pk-red-850: #4e0a15;
+  --pk-red-900: #3e030d;
+  --pk-red-950: #2c0207;
+  --pk-red-body: #be222d;
+
+  --pk-blue-50: #eff6fd;
+  --pk-blue-300: #bacce9;
+  --pk-blue-500: #6d8fcc;
+  --pk-blue-700: #2d4c91;
+  --pk-blue-800: #17306d;
+  --pk-blue-850: #0f255c;
+  --pk-blue-900: #081b4b;
+  --pk-blue-950: #051237;
+  --pk-blue-body: #1f5dc2;
+
+  --pk-white-0: #ffffff;
+  --pk-white-100: #f1f4f6;
+  --pk-white-200: #e3e7e9;
+  --pk-white-300: #ced1d4;
+  --pk-white-500: #7b8189;
+  --pk-white-700: #484e55;
+  --pk-white-950: #12161b;
+
+  --pk-spot-tangerine: #fc9841;
+  --pk-spot-flame: #ff7a1a;
+  --pk-spot-mint: #63d99b;
+  --pk-spot-lilac: #cca8f6;
+  --pk-spot-coral: #ff7064;
+  --pk-spot-butter: #f8da64;
+  --pk-spot-sky: #91d9fa;
+  --pk-spot-rose: #ffb8b9;
+  --pk-spot-azure: #79c4f7;
+  --pk-spot-cobalt: #154fc3;
+  --pk-spot-pine: #0c6944;
+  --pk-spot-brick: #ba1e20;
+  --pk-spot-ochre: #895709;
+}
