@@ -13,14 +13,14 @@ const table = (names, current = -1) => {
       const index = now.rows.findIndex(row => row.name === name)
       const undo = removed({ level: now.rows[index], index, current: now.current })
       if (index < now.current || (index === now.current && index === now.rows.length - 1)) now.current--
-      now.rows = now.rows.toSpliced(index, 1)
+      now.rows = now.rows.filter((_, i) => i !== index)
       return undo
     },
     order: () => now.rows.map(row => row.name).join(''),
     playing: () => now.rows[now.current]?.name
   }
 }
-const orders = list => list.length < 2 ? [list] : list.flatMap((item, i) => orders(list.toSpliced(i, 1)).map(rest => [item, ...rest]))
+const orders = list => list.length < 2 ? [list] : list.flatMap((item, i) => orders(list.filter((_, j) => j !== i)).map(rest => [item, ...rest]))
 
 test('levels undone in any order go back where they were, the one being played too', () => {
   for (const gone of [...orders(['B', 'C', 'D']), ...orders(['A', 'B', 'E']), ...orders(['A', 'C', 'E']), ...orders(['A', 'B', 'C', 'D', 'E'])]) {

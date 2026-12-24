@@ -52,7 +52,7 @@ export function trackRemovals(get, set) {
       // It was being played, and nobody has moved on from the one that took its place.
       const back = it.heir === markOf(rows[playing])
       if (back) for (const earlier of gone.slice(0, i)) if (earlier.heir === it.heir) earlier.heir = it.mark
-      set({ rows: rows.toSpliced(place, 0, level), current: back ? place : playing >= place ? playing + 1 : playing })
+      set({ rows: [...rows.slice(0, place), level, ...rows.slice(place)], current: back ? place : playing >= place ? playing + 1 : playing })
     }
   }
   return { removed, forget: () => gone = [] }
