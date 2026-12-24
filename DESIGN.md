@@ -100,8 +100,8 @@ the themed element, over the theme. `applyTheme` also works out what is written 
 layer, so panels stay readable.
 
 `hardToRead(element, look)` gives `{ items, unsure }`: what will be hard to read on the stage or on the panels, with its contrast. The browser
-resolves the background's colours, however they are written, and what is translucent is laid over what is under it. With an image in the
-background nobody can tell, and `unsure` says so. It warns; it never refuses.
+resolves the background's colours, however they are written, and what is translucent is laid over what is under it. A gradient counts between
+its colours too: grey on black to white is lost in the middle. With an image in sight nobody can tell, and `unsure` says so. It warns; it never refuses.
 
 ```js
 const look = useTheme({ theme: 'ten', overrides: { clockDigits: '#ffe08a' }, background: null })
@@ -133,7 +133,8 @@ When the app adopts the system, `readLegacyStorage(localStorage)` gives `{ overr
 `readLegacyExport(json)` does it for an exported file. Both only read. The current store writes all fourteen colours the first time it runs,
 changed or not. So if every colour and the background are still the old defaults, nobody chose anything and the theme's own are used. If one
 was changed, all fourteen and the background are kept, because they were picked to go together; offer "Use the theme's colours" beside it
-(`look.overrides = {}` and `look.background = null`). The last minute and the break had no colour of their own before, so on a pale background
+(`look.overrides = {}` and `look.background = null`), with an Undo. Files exported today carry the background and no colours: `overrides` comes
+back empty, so keep the ones there are. The last minute and the break had no colour of their own before, so on a pale background
 they may need one: `hardToRead` tells.
 
 ## Which component
@@ -142,7 +143,7 @@ they may need one: `hardToRead` tells.
 |---|---|---|
 | Act | `PkButton`: one `primary` a region, `tonal` for what repeats, `secondary` beside a primary and for Cancel, `ghost` for quiet helpers, `danger` only to confirm | Two primaries |
 | Act, in little room | `PkIconButton`, with its label | An icon with no name |
-| Type | `PkTextField`; `PkNumberField` for money, chips, minutes | |
+| Type | `PkTextField`; `PkNumberField` for money, and with `whole` for chips and minutes | |
 | Count by one, again and again | `PkStepper` | `PkNumberField` |
 | Choose from two to four short things | `PkSegmented` | `PkSelect` |
 | Choose from more | `PkSelect` | |
@@ -151,12 +152,12 @@ they may need one: `hardToRead` tells.
 | Split one panel | `PkTabs` | |
 | Do a task apart | `PkDialog` | |
 | Ask before what cannot be undone | `useConfirm` | A dialog for what can be undone: do it, and offer Undo in a toast |
-| Say it was done | `useToast` | |
+| Say it was done | `useToast`, which returns what takes the notice away | |
 | Name an icon | `PkTooltip` | For anything needed: touch has no hover |
 | Group | `PkCard` | A card in a card |
 | Show a state in a word | `PkBadge` | |
 | Set a colour, a sound, a file | `PkColorField`, `PkFileField` | |
-| Edit the structure | `PkBlindsTable`, with `v-model:current` so the level being played stays the same one when rows move | |
+| Edit the structure | `PkBlindsTable`, with `v-model:current` so the level being played stays the same one when rows move, and `useLevelUndo` on its `remove` | |
 
 On the stage, all inside a `PkStage`, which needs a size: `PkClock` (title, state, `PkClockDigits`, `PkLevelProgress`), `PkBlinds`,
 `PkNextLevel`, `PkNextBreak`, `PkStat`, `PkEventTitle`, `PkBackAt` for a break, `PkClockControls` for the director, and `PkFit` for any other
@@ -166,15 +167,22 @@ The chips need two numbers besides the time left: `duration`, the seconds the le
 since. What a chip is worth comes from the plan alone (a minute up to an hour, then five, then fifteen, and it says so beside the piles), so
 adding time only adds chips. Keep `added` with the level, so a reload draws the same piles, and put it back to 0 when the level changes.
 
-Mount `PkConfirmHost` and `PkToaster` once, at the root. Menus, dialogs and tooltips are drawn at the end of `<body>`, so put the theme on
+Numbers show their thousands apart, and none while the field has the focus. 1.500 and 1,500 are fifteen hundred in any language, 12.5 and 12,5
+twelve and a half; a `whole` field and `PkStepper` drop the decimals.
+
+`useLevelUndo(levels, current, { while: open })` puts each removed level back beside the one it followed, whatever the order. With `while`, the
+Undos still waiting go when the dialog closes, because the draft they belong to is gone.
+
+Mount `PkConfirmHost` and `PkToaster` once, at the root. Three notices show at a time. The newest is always one of them, and errors go first; what
+has an Undo waits its turn behind a count, with its time stopped. Menus, dialogs and tooltips are drawn at the end of `<body>`, so put the theme on
 `<html>`, not on a part of the page.
 
 ## Keyboard, motion, touch
 
 The hard behaviours (focus trap and return, typing to find an option, arrow keys, spin buttons) are Reka UI's, a Vue library without a
 look of its own. A form dialog opens on its first field, a confirm on Cancel. In a stepper Tab goes from number to number and the arrows
-change it; the two buttons are for the pointer. F8 goes to the notices, and
-back when there are none left. While a dialog is open they are drawn inside it, so their Undo can be reached.
+change it; the two buttons are for the pointer. F8 goes to the notices and
+opens the ones folded; the focus goes back when there are none left. While a dialog is open they are drawn inside it, so their Undo can be reached.
 
 With reduced motion nothing travels, the chips step instead of shortening, and colours still fade. On a touch screen controls grow to 40-56px.
 
