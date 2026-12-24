@@ -22,14 +22,14 @@ defineProps({ view: { type: Object, required: true }, inline: Boolean, align: { 
   </dl>
 </template>
 <style>
-/* 1em is the figure; ClockScreen decides how big that is from how much the column holds (LINES, there). */
+/* 1em is the figure; SlotStack decides how big that is. */
 .sec-figure, .sec-list, .sec-rows { margin: 0; min-width: 0; }
 .sec-figure dd, .sec-rows dd { margin: 0; }
 .sec-figure { font-weight: var(--pk-weight-bold); line-height: 1.02; color: var(--pk-stat-value); }
 .sec-label { margin: 0; font-size: .52em; font-weight: var(--pk-weight-medium); line-height: 1.25; color: var(--pk-stat-label); }
 .sec-note { font-size: .6em; font-weight: var(--pk-weight-medium); opacity: .85; }
 .sec-figure .sec-sub { font-size: .62em; font-weight: var(--pk-weight-medium); line-height: 1.16; }
-.sec-text { margin: 0; font-size: .6em; font-weight: var(--pk-weight-medium); line-height: 1.25; color: var(--pk-stat-value); text-wrap: balance; overflow-wrap: anywhere; }
+.sec-text { margin: 0; white-space: pre-line; font-size: .6em; font-weight: var(--pk-weight-medium); line-height: 1.25; color: var(--pk-stat-value); text-wrap: balance; overflow-wrap: anywhere; }
 .sec-row { display: flex; align-items: baseline; gap: .5em; padding: .08em .24em; margin-inline: -.24em; border-radius: .16em; font-size: .68em; line-height: 1.16; color: var(--pk-stat-value); }
 .sec-row dt { flex: none; font-size: .84em; font-weight: var(--pk-weight-medium); color: var(--pk-stat-label); }
 .sec-row dd { flex: 1; min-width: 0; font-weight: var(--pk-weight-bold); text-align: end; }

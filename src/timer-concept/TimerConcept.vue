@@ -46,6 +46,7 @@ const editor = ref(null)
 const edit = ref(null)
 const selected = shallowRef(null)
 const announced = ref('')
+const out = shallowRef([])
 const scroller = computed(() => editor.value?.scroller)
 const { drag, grab } = useDragSections({
   scroller,
@@ -79,7 +80,7 @@ onKeyStroke(event => /^[1-9]$/.test(event.key), event => {
 </script>
 <template>
   <div class="page" :class="{ 'page--editing': editing, 'page--present': present, 'page--settled': settled || editing || focused }" :style="screen">
-    <main class="page-view"><div class="page-frame"><ClockScreen :layout="layout" :game="game" :editable="editing" :selected="selected" :drag="drag" @grab="grab"/></div></main>
+    <main class="page-view"><div class="page-frame"><ClockScreen :layout="layout" :game="game" :editable="editing" :selected="selected" :drag="drag" @grab="grab" @out="ids => out = ids"/></div></main>
     <div class="page-top page-buttons" @focusin="focusIn" @focusout="focused = false" @click="letGo">
       <ConceptTools v-model:open="tools" :shown="shown.id" @go="id => { tools = false; go(id) }"/>
       <div class="page-top-end">
@@ -88,7 +89,7 @@ onKeyStroke(event => /^[1-9]$/.test(event.key), event => {
       </div>
     </div>
     <DirectorDock class="page-dock page-buttons" @focusin="focusIn" @focusout="focused = false" @click="letGo"/>
-    <LayoutEditor v-if="editing" ref="editor" v-model:selected="selected" class="page-editor" :game="game" :drag="drag" @grab="grab" @moved="say" @close="openEditor(false)"/>
+    <LayoutEditor v-if="editing" ref="editor" v-model:selected="selected" class="page-editor" :game="game" :drag="drag" :out="out" @grab="grab" @moved="say" @close="openEditor(false)"/>
     <span v-if="drag" class="page-ghost" :style="{ translate: `${drag.x + 14}px ${drag.y + 10}px` }" aria-hidden="true">{{ types[layout.sections.find(section => section.id === drag.id).type].label }}</span>
     <span class="pk-sr" role="status">{{ announced }}</span>
   </div>

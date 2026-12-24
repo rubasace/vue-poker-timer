@@ -13,9 +13,9 @@ import { ahead, places, prizeRows, readPrizes, secondsToEndOf } from './facts.js
 const money = (amount, game) => formatMoney(amount, game.currency)
 const fee = (price, rake, game) => `${money(price, game)}${rake ? ` + ${formatChips(rake)}` : ''}`
 const chips = (amount, game) => formatChips(amount, { compactFrom: game.short ? 1e6 : Infinity })
-/** From six figures on, blinds in full would have to shrink too much to be read across a room: with `short` they are 400K, never rounded. */
-export const blindsOf = (level, short) => ({ small: level.smallBlind, big: level.bigBlind, ante: level.ante, compactFrom: short && level.bigBlind >= 1e5 ? 1000 : Infinity })
-const write = (amount, level, short) => formatChips(amount, { compactFrom: blindsOf(level, short).compactFrom, digits: 3 })
+/** From five figures on, blinds in full would have to shrink too much to be read across a room: with `short` they are 12K, and never rounded. */
+export const blindsOf = (level, short) => ({ small: level.smallBlind, big: level.bigBlind, ante: level.ante, compactFrom: short && level.bigBlind >= 1e4 ? 1000 : Infinity })
+const write = (amount, level, short) => formatChips(amount, { compactFrom: blindsOf(level, short).compactFrom, exact: true })
 
 export const types = {
   players: {
@@ -35,7 +35,8 @@ export const types = {
   },
   nextBreak: {
     label: 'Next break', icon: Coffee,
-    read: (_, game) => game.breakIn ? { label: 'Next break', value: formatClock(game.breakIn, game), sub: `for ${game.breakMinutes} min` } : null
+    // While one runs, nobody asks for the one after it.
+    read: (_, game) => game.breakIn && !game.onBreak ? { label: 'Next break', value: formatClock(game.breakIn, game), sub: `for ${game.breakMinutes} min` } : null
   },
   prizePool: {
     label: 'Prize pool', icon: Coins,
@@ -123,6 +124,8 @@ export function read(section, game) {
   const view = types[section.type].read({ ...types[section.type].defaults, ...section.options }, game)
   return view && (view.text || view.value || view.rows?.length) ? view : null
 }
+/** Nobody has typed what it needs yet. */
+export const isWaiting = ({ type, options }) => Boolean(types[type].missing) && types[type].fields.filter(field => field.typed && field.kind !== 'switch').every(({ key }) => !String(options[key] ?? '').trim())
 /** What a section shows, in one line of words, for the editor's list. */
 export function inWords(view) {
   if (view.text) return view.text

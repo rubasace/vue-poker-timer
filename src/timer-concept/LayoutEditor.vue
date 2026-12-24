@@ -11,7 +11,7 @@ import { changed, hard, hasLegacy, legacy, look, own, setColour, setLook } from 
 import { inWords, read, slots, types } from './sections.js'
 import { useLayout } from './useLayout.js'
 
-const props = defineProps({ game: { type: Object, required: true }, drag: { type: Object, default: null } })
+const props = defineProps({ game: { type: Object, required: true }, drag: { type: Object, default: null }, /** The sections there was no room for. */ out: { type: Array, default: () => [] } })
 const emit = defineEmits(['grab', 'moved', 'close'])
 const selected = defineModel('selected', { type: String, default: null })
 const { layout, canUndo, undo, setSections, setCore, usePreset, reset } = useLayout()
@@ -26,7 +26,9 @@ const rows = computed(() => Object.keys(slots).map(slot => ({
   slot, name: slots[slot],
   sections: inSlot(layout.value.sections, slot).map(section => {
     const view = read(section, props.game)
-    return { ...section, about: types[section.type], says: view ? inWords(view) : null }
+    const about = types[section.type]
+    const why = !view ? about.missing ?? 'nothing to show now' : props.out.includes(section.id) ? 'no room for it here' : ''
+    return { ...section, about, says: why ? `Not on the screen: ${why}` : inWords(view), missing: Boolean(why) }
   })
 })))
 const kinds = Object.entries(types).map(([value, { label }]) => ({ value, label }))
@@ -111,7 +113,7 @@ const theme = computed(() => themes.find(theme => theme.id === look.theme))
                   <button type="button" class="ed-handle" data-handle :aria-label="`Move ${section.about.label}: up and down arrows`" @pointerdown="$emit('grab', $event, section.id)" @keydown="move($event, section.id)"><GripVertical aria-hidden="true"/></button>
                   <button type="button" class="ed-open" :aria-expanded="selected === section.id" @click="selected = selected === section.id ? null : section.id">
                     <component :is="section.about.icon" class="ed-icon" aria-hidden="true"/>
-                    <span class="ed-words"><span class="ed-name">{{ section.about.label }}</span><span class="ed-says" :class="{ 'ed-says--none': !section.says }">{{ section.says ?? `Not on the screen: ${section.about.missing ?? 'nothing to show now'}` }}</span></span>
+                    <span class="ed-words"><span class="ed-name">{{ section.about.label }}</span><span class="ed-says" :class="{ 'ed-says--none': section.missing }">{{ section.says }}</span></span>
                     <ChevronDown class="ed-chevron" aria-hidden="true"/>
                   </button>
                   <PkIconButton class="ed-remove" :icon="X" :label="`Remove ${section.about.label}`" @click="remove(section.id)"/>
@@ -119,7 +121,7 @@ const theme = computed(() => themes.find(theme => theme.id === look.theme))
                 <div v-if="selected === section.id" class="ed-options">
                   <template v-for="field in section.about.fields" :key="field.key">
                     <PkSegmented v-if="field.kind === 'choice'" show-label :label="field.label" :options="Object.entries(field.choices).map(([value, label]) => ({ value, label }))" :model-value="section.options[field.key]" @update:model-value="value => setOption(section.id, field.key, value)"/>
-                    <PkNumberField v-else-if="field.kind === 'number'" :label="field.label" :min="field.min" :max="field.max" :model-value="section.options[field.key]" @update:model-value="value => (value !== null || field.typed) && setOption(section.id, field.key, value)"/>
+                    <PkNumberField v-else-if="field.kind === 'number'" :label="field.label" :min="field.min" :max="field.max" whole :model-value="section.options[field.key]" @update:model-value="value => (value !== null || field.typed) && setOption(section.id, field.key, value)"/>
                     <PkTextField v-else-if="field.kind === 'prizes'" :rows="7" :label="field.label" hint="One a line. 4-6: 90 is the same for three places." :error="wrongPrizes(section.options[field.key])" :model-value="section.options[field.key]" @update:model-value="value => setOption(section.id, field.key, value)"/>
                     <PkTextField v-else :rows="field.kind === 'lines' ? 3 : 0" :maxlength="field.max" :label="field.label" :model-value="section.options[field.key]" @update:model-value="value => setOption(section.id, field.key, value)"/>
                   </template>
@@ -137,7 +139,7 @@ const theme = computed(() => themes.find(theme => theme.id === look.theme))
             <p class="ed-note">The level, the time, the blinds and what comes next are always there, in the same place.</p>
             <PkSwitch label="Tournament name" hint="Across the top" :model-value="layout.core.title" @update:model-value="title => setCore({ title })"/>
             <PkSegmented show-label label="A level over an hour" :options="[{ value: 'minutes', label: '83:22' }, { value: 'hours', label: '1:23:22' }]" :model-value="layout.core.hours ? 'hours' : 'minutes'" @update:model-value="value => setCore({ hours: value === 'hours' })"/>
-            <PkSegmented show-label label="Large blinds and stacks" :options="[{ value: 'short', label: '400K, 1.5M' }, { value: 'full', label: 'In full' }]" :model-value="layout.core.short ? 'short' : 'full'" @update:model-value="value => setCore({ short: value === 'short' })"/>
+            <PkSegmented show-label label="Large blinds and stacks" :options="[{ value: 'short', label: '12K, 1.5M' }, { value: 'full', label: 'In full' }]" :model-value="layout.core.short ? 'short' : 'full'" @update:model-value="value => setCore({ short: value === 'short' })"/>
           </div>
         </template>
 

@@ -1,7 +1,8 @@
 <script setup>
 /* What never moves: level, state, time, blinds with their ante, what comes next. The state is the colour of the first line, behind a word,
  * so the digits and the blinds keep all their contrast in every state. The chips stand in that line too, away from between the time and
- * the blinds. On a break the blinds are the ones play returns to, and the line under them says when. */
+ * the blinds. On a break the blinds are the ones play returns to, smaller and under the name of
+ * their level, and the line below says when. */
 import { computed } from 'vue'
 import { Coffee, Hourglass, Pause, Timer } from '@lucide/vue'
 import { PkBlinds, PkClockDigits, PkFit, PkLevelProgress, clockState, formatTime } from '@/design-system'
@@ -18,11 +19,14 @@ const blinds = computed(() => {
   return level && blindsOf(level, props.game.short)
 })
 const next = computed(() => {
-  const { following, next, onBreak, backAt, number, level } = props.game
-  if (onBreak) return next ? { lead: `Level ${number + 1}`, text: backAt ? `back at ${formatTime(backAt)}` : 'when the clock starts' } : { text: 'End of the last level' }
-  if (following?.break) return { lead: 'Next', text: `Break, ${following.minutes} min` }
+  const { following, next, onBreak, backAt, level, short } = props.game
+  if (onBreak) return next ? { lead: 'Back', text: backAt ? `at ${formatTime(backAt)}` : 'when the clock starts' } : { text: 'End of the last level' }
   if (!following) return { text: 'Last level' }
-  return { blinds: blindsOf(following, props.game.short), minutes: following.minutes !== level.minutes ? `${following.minutes} min` : '' }
+  if (!following.break) return { blinds: blindsOf(following, short) }
+  if (!next) return { lead: 'Next', text: `Break, ${following.minutes} min` }
+  // The line has room for the ante or for the break. The ante gives way when it is the big blind, as it nearly always is.
+  const blinds = blindsOf(next, short)
+  return { blinds: { ...blinds, ante: next.ante === next.bigBlind ? 0 : next.ante, tail: `after a ${following.minutes} min break` } }
 })
 </script>
 <template>
@@ -34,7 +38,10 @@ const next = computed(() => {
         <PkLevelProgress class="core-rack" :seconds="game.seconds" :duration="game.duration" :added="game.added" :urgent-at="-1"/>
       </header>
       <PkClockDigits class="core-digits" steady align="center" :seconds="game.seconds" :paused="game.paused" :on-break="game.onBreak" :hours="game.hours"/>
-      <PkBlinds v-if="blinds" class="core-blinds" inline v-bind="blinds"/>
+      <div class="core-blinds">
+        <p v-if="game.onBreak && blinds" class="core-blinds-of">Level {{ game.number + 1 }} blinds</p>
+        <PkBlinds v-if="blinds" inline v-bind="blinds"/>
+      </div>
       <div class="core-next">
         <PkBlinds v-if="next.blinds" inline lead="Next" v-bind="next.blinds"/>
         <PkFit v-else :text="`${next.lead ?? ''} ${next.text}`" align="center"><span v-if="next.lead" class="core-lead">{{ next.lead }}&nbsp;</span>{{ next.text }}</PkFit>
@@ -47,7 +54,7 @@ const next = computed(() => {
 .core { container-type: size; min-width: 0; min-height: 0; }
 .core-in {
   --_fill: transparent; --_on: var(--pk-clock-level);
-  display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: min(4.2cqh, 6cqw); width: min(100%, 188cqh); height: 100%; margin-inline: auto; font-family: var(--pk-font);
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: min(3.7cqh, 6cqw); width: min(100%, 188cqh); height: 100%; margin-inline: auto; font-family: var(--pk-font);
 }
 .core--paused .core-in { --_fill: var(--pk-state-paused); --_on: var(--pk-on-state-paused); }
 .core--on-break .core-in { --_fill: var(--pk-state-break); --_on: var(--pk-on-state-break); }
@@ -69,11 +76,15 @@ const next = computed(() => {
 .core-rack .pk-rack-piles { font-size: .235em; }
 .core-rack .pk-rack-worth { font-size: .52em; color: inherit; }
 
-.core-digits { --pk-stage-digits: min(56cqh, 50cqw); }
-.core-blinds { --pk-stage-blinds: min(23.5cqh, 20.5cqw); line-height: .95; }
+.core-digits { --pk-stage-digits: min(54cqh, 50cqw); }
+.core-blinds { --_row: min(22.5cqh, 20.5cqw); --pk-stage-blinds: var(--_row); display: flex; flex-direction: column; justify-content: center; height: calc(.95 * var(--_row)); line-height: .95; }
+/* The same room, so nothing moves when the break comes. */
+.core--on-break .core-blinds { --pk-stage-blinds: calc(.66 * var(--_row)); }
+.core-blinds-of { margin: 0; font-size: calc(.27 * var(--_row)); font-weight: var(--pk-weight-bold); line-height: 1.1; text-align: center; color: var(--pk-state-break); }
 .core-next { --pk-stage-blinds: min(10cqh, 9cqw); --pk-blinds-value: var(--pk-next-value); font-size: var(--pk-stage-blinds); font-weight: var(--pk-weight-bold); line-height: 1.08; color: var(--pk-next-value); }
 .core-next .pk-blinds-word { font-size: .62em; }
 .core-next .pk-blinds-ante .pk-blinds-word { font-size: .8em; }
+.core-next .pk-blinds-tail { color: var(--pk-state-break); }
 .core-lead { font-size: .62em; font-weight: var(--pk-weight-medium); color: var(--pk-blinds-label); }
 @media (prefers-reduced-motion: reduce) { .core-bar::before { animation: none !important; } }
 </style>
