@@ -1,27 +1,16 @@
 /* The layout on screen: saved, in step between tabs, and with a way back from every change. */
 import { computed, shallowRef } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
-import { sampleClosesAfter, samplePrizes, sampleText } from './demo.js'
-import { clean, fromPreset, typedIn } from './layout.js'
+import { samplePrizes, sampleRegistration, sampleText } from './demo.js'
+import { clean, fromPreset, leftOver, typedIn } from './layout.js'
+import { useStored } from './stored.js'
 import { isDemo } from './tournament.js'
 
 // Apart for the demo: the prizes typed there are not those of a real tournament.
 const KEY = isDemo ? 'poker-clock-concept-demo-layout' : 'poker-clock-concept-layout'
-const samples = isDemo ? { prizes: { places: samplePrizes[0] }, registration: { closesAfter: sampleClosesAfter }, text: { text: sampleText } } : {}
+const samples = isDemo ? { prizes: [{ places: samplePrizes[0] }], registration: [sampleRegistration], text: [{ text: sampleText }] } : {}
 const first = () => fromPreset('home', { typed: samples })
 
-const saved = useLocalStorage(KEY, first(), {
-  serializer: {
-    read(text) {
-      try {
-        return clean(JSON.parse(text)) ?? first()
-      } catch {
-        return first()
-      }
-    },
-    write: JSON.stringify
-  }
-})
+const saved = useStored(KEY, first(), found => clean(found) ?? first())
 const past = shallowRef([])
 let lastTag = null
 
@@ -43,7 +32,7 @@ export function useLayout() {
       lastTag = null
       saved.value = before
     },
-    setSections: (sections, tag) => sections !== saved.value.sections && change({ sections, preset: null, typed: typedIn(saved.value) }, tag),
+    setSections: (sections, tag) => sections !== saved.value.sections && change({ sections, preset: null, typed: leftOver(saved.value, sections) }, tag),
     setCore: core => change({ core: { ...saved.value.core, ...core } }),
     usePreset: id => change(fromPreset(id, { core: saved.value.core, typed: typedIn(saved.value) })),
     reset: () => change(first()),
@@ -51,7 +40,7 @@ export function useLayout() {
     setSamplePrizes(places) {
       const swap = options => samplePrizes.includes(options?.places) ? { ...options, places } : options
       saved.value = {
-        ...saved.value, typed: { ...saved.value.typed, prizes: swap(saved.value.typed.prizes) },
+        ...saved.value, typed: { ...saved.value.typed, prizes: (saved.value.typed.prizes ?? []).map(swap) },
         sections: saved.value.sections.map(section => section.type === 'prizes' ? { ...section, options: swap(section.options) } : section)
       }
     }

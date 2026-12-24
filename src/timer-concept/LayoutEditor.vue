@@ -42,8 +42,9 @@ const focusOn = async (id, what) => {
 }
 function add(type, slot) {
   if (!type) return
-  const known = layout.value.sections.some(section => section.type === type) && ['stat', 'text'].includes(type) ? {} : typedIn(layout.value)[type]
-  const section = newSection(type, slot, known)
+  // Typed before, and without a section now; a second list of prizes starts as the first.
+  const known = types[type].many ? layout.value.typed[type] : typedIn(layout.value)[type]
+  const section = newSection(type, slot, known?.[0])
   setSections([...layout.value.sections, section])
   added.value++
   const { fields = [] } = types[type]
@@ -65,6 +66,12 @@ function move(event, id) {
   if (layout.value.sections !== before) emit('moved', id)
   focusOn(id, '.ed-handle')
 }
+/** Out of a field first; from anywhere else, out of the editor. */
+function escape({ target, defaultPrevented }) {
+  if (defaultPrevented) return
+  if (target.matches('input, textarea')) (target.closest('.ed-row')?.querySelector('.ed-open') ?? scroller.value).focus()
+  else emit('close')
+}
 const setOption = (id, key, value) => setSections(layout.value.sections.map(section => section.id === id ? { ...section, options: { ...section.options, [key]: value } } : section), `${id} ${key}`)
 function changeSlot(id, slot) {
   setSections(place(layout.value.sections, id, slot))
@@ -72,7 +79,7 @@ function changeSlot(id, slot) {
 }
 const wrongPrizes = text => {
   const { wrong } = readPrizes(text)
-  return wrong.length ? `Cannot read “${wrong[0]}”. One prize a line, in order: 640, or 4-6: 90 for equal ones.` : ''
+  return wrong.length ? `Cannot read “${wrong[0]}”. One prize a line, in order: 640, 1st 640, or 4-6: 90 for equal ones.` : ''
 }
 watch(tab, () => scroller.value.scrollTop = 0)
 // Pressed on the clock: its options, in sight.
@@ -88,7 +95,7 @@ const ground = computed(() => look.background?.type === 'solid' ? look.backgroun
 const theme = computed(() => themes.find(theme => theme.id === look.theme))
 </script>
 <template>
-  <aside ref="panel" class="ed" aria-label="Edit screen" data-keys-off @keydown.esc="$emit('close')">
+  <aside ref="panel" class="ed" aria-label="Edit screen" data-keys-off @keydown.esc="escape">
     <header class="ed-head">
       <h2 class="ed-title">Edit screen</h2>
       <PkIconButton :icon="Undo2" label="Undo" :disabled="!canUndo" @click="undo"/>
@@ -122,6 +129,7 @@ const theme = computed(() => themes.find(theme => theme.id === look.theme))
                   <template v-for="field in section.about.fields" :key="field.key">
                     <PkSegmented v-if="field.kind === 'choice'" show-label :label="field.label" :options="Object.entries(field.choices).map(([value, label]) => ({ value, label }))" :model-value="section.options[field.key]" @update:model-value="value => setOption(section.id, field.key, value)"/>
                     <PkNumberField v-else-if="field.kind === 'number'" :label="field.label" :min="field.min" :max="field.max" whole :model-value="section.options[field.key]" @update:model-value="value => (value !== null || field.typed) && setOption(section.id, field.key, value)"/>
+                    <PkSwitch v-else-if="field.kind === 'switch'" :label="field.label" :model-value="section.options[field.key]" @update:model-value="value => setOption(section.id, field.key, value)"/>
                     <PkTextField v-else-if="field.kind === 'prizes'" :rows="7" :label="field.label" hint="One a line. 4-6: 90 is the same for three places." :error="wrongPrizes(section.options[field.key])" :model-value="section.options[field.key]" @update:model-value="value => setOption(section.id, field.key, value)"/>
                     <PkTextField v-else :rows="field.kind === 'lines' ? 3 : 0" :maxlength="field.max" :label="field.label" :model-value="section.options[field.key]" @update:model-value="value => setOption(section.id, field.key, value)"/>
                   </template>

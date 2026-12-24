@@ -19,6 +19,8 @@ const actions = computed(() => [
   info.addonEnabled && { id: 'add-on', label: 'Add-on', icon: CirclePlus, can: true, run: people.addAddon, undo: people.removeAddon },
   info.doubleAddonEnabled && { id: 'double add-on', label: 'Double', icon: CirclePlus, can: true, run: people.addDoubleAddon, undo: people.removeDoubleAddon }
 ].filter(Boolean))
+// Another tournament, or another moment of it: there is nothing of it to undo.
+timer.$onAction(({ name }) => ['importStatus', 'resetStore'].includes(name) && (done.value = []))
 const said = shallowRef('')
 const say = text => said.value = `${text}. ${people.remainingPlayers} of ${people.entries} players left`
 function run(action) {

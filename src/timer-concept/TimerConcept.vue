@@ -2,7 +2,7 @@
 /* The new clock screen, as a page of its own: the screen, the director's buttons over its margins, the editor beside it. */
 import { computed, nextTick, onBeforeMount, ref, shallowRef } from 'vue'
 import { onKeyStroke, useFullscreen, useMediaQuery, useWindowSize } from '@vueuse/core'
-import { Maximize, Minimize, SlidersHorizontal } from '@lucide/vue'
+import { Maximize, Minimize, Move, SlidersHorizontal } from '@lucide/vue'
 import { PkButton, PkIconButton } from '@/design-system'
 import { useClockSounds } from '@/composables/useClockSounds.js'
 import ClockScreen from './ClockScreen.vue'
@@ -83,6 +83,7 @@ onKeyStroke(event => /^[1-9]$/.test(event.key), event => {
     <main class="page-view"><div class="page-frame"><ClockScreen :layout="layout" :game="game" :editable="editing" :selected="selected" :drag="drag" @grab="grab" @out="ids => out = ids"/></div></main>
     <div class="page-top page-buttons" @focusin="focusIn" @focusout="focused = false" @click="letGo">
       <ConceptTools v-model:open="tools" :shown="shown.id" @go="id => { tools = false; go(id) }"/>
+      <p v-if="editing" class="page-hint"><Move aria-hidden="true"/>Drag a section on the clock to move it, press it to change it</p>
       <div class="page-top-end">
         <PkButton v-if="!editing" ref="edit" :icon="SlidersHorizontal" @click="openEditor(true)">Edit screen</PkButton>
         <PkIconButton v-if="canFill && !editing" :icon="isFullscreen ? Minimize : Maximize" :label="isFullscreen ? 'Leave full screen' : 'Full screen'" variant="secondary" @click="fill"/>
@@ -103,8 +104,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--pk-can
 .page-buttons { position: absolute; z-index: 5; opacity: 0; pointer-events: none; transition: opacity var(--pk-dur-enter) var(--pk-ease); }
 .page--present .page-buttons { opacity: 1; }
 .page--present.page--settled .page-buttons > * { pointer-events: auto; }
-.page-top { inset: 6px 8px auto; display: flex; justify-content: space-between; }
+.page-top { inset: 6px 8px auto; display: flex; gap: var(--pk-space-3); justify-content: space-between; }
 .page-top-end { display: flex; gap: var(--pk-space-2); }
+.page-hint { display: flex; align-items: center; gap: var(--pk-space-2); margin: 0; font-size: var(--pk-text-sm); line-height: 1.3; color: var(--pk-ink); }
+.page-hint svg { flex: none; width: 18px; height: 18px; color: var(--pk-accent); }
 .page-dock { inset: auto 8px 6px; }
 /* While the buttons are there, what is written on their margin steps back. */
 .page--present:not(.page--editing) .screen-slot--bottom { opacity: 0; }

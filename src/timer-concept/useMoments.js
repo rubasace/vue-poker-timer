@@ -1,10 +1,10 @@
 /* Takes the demo to a moment, through what the stores offer: the clock imports a status as it does from a file. */
 import { nextTick } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
 import { useEntriesStore } from '@/stores/entriesStore.js'
 import { useTimerStore } from '@/stores/timerStore.js'
 import { useTournamentInfoStore } from '@/stores/tournamentInfoStore.js'
 import { indexOf, moments } from './demo.js'
+import { useStored } from './stored.js'
 import { isDemo } from './tournament.js'
 
 const HOUR = 3600 * 1000
@@ -12,7 +12,7 @@ export function useMoments(setPrizes) {
   const timer = useTimerStore()
   const info = useTournamentInfoStore()
   const people = useEntriesStore()
-  const shown = useLocalStorage('poker-clock-concept-demo-moment', { id: null, at: 0 })
+  const shown = useStored('poker-clock-concept-demo-moment', { id: '', at: 0 })
 
   async function go(id) {
     if (!isDemo) return

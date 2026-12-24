@@ -1,15 +1,16 @@
 /* The tournament as the screen reads it: the stores, and what App.vue works out from them today. Nothing here writes to a store. */
 import { computed } from 'vue'
-import { useLocalStorage, useNow } from '@vueuse/core'
+import { useNow } from '@vueuse/core'
 import { useEntriesStore } from '@/stores/entriesStore.js'
 import { useTimerStore } from '@/stores/timerStore.js'
 import { useTournamentInfoStore } from '@/stores/tournamentInfoStore.js'
+import { useStored } from './stored.js'
 import { isDemo } from './tournament.js'
 
 /** Seconds given to the level being played, for the rack to add chips instead of changing them. The timer does not keep it, so it is
  *  counted here from what this page does. */
 function useAdded(timer) {
-  const saved = useLocalStorage(isDemo ? 'poker-clock-concept-demo-added' : 'poker-clock-concept-added', { level: 0, seconds: 0 })
+  const saved = useStored(isDemo ? 'poker-clock-concept-demo-added' : 'poker-clock-concept-added', { level: 0, seconds: 0 })
   timer.$onAction(({ name, args, after }) => {
     const by = { addSeconds: args[0], reduceSeconds: -args[0] }[name]
     const left = timer.levelTimer

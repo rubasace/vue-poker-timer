@@ -2,6 +2,7 @@
 /* The screen the room sees: the event, the core, and the slots around it. A slot with nothing to show is not there, and the core takes its
  * room. It is also its own preview: all is measured from the stage, so a thumbnail and the editor's copy are the same picture, smaller. */
 import { computed } from 'vue'
+import { GripVertical } from '@lucide/vue'
 import { PkStage } from '@/design-system'
 import ClockCore from './ClockCore.vue'
 import SectionView from './SectionView.vue'
@@ -48,7 +49,7 @@ const mark = section => props.drag && ({ 'is-dragged': props.drag.id === section
             <div
               v-for="section in shown[slot]" :key="section.id" class="screen-section" :class="[{ 'is-selected': editable && selected === section.id }, mark(section)]"
               :data-id="section.id" :data-section="editable ? section.id : undefined" :title="editable ? `${types[section.type].label}: drag it, or press to change it` : undefined" @pointerdown="editable && $emit('grab', $event, section.id)"
-            ><SectionView :view="section.view" :inline="slot === 'bottom'" :align="slot === 'right' ? 'end' : 'start'"/></div>
+            ><SectionView :view="section.view" :inline="slot === 'bottom'" :align="slot === 'right' ? 'end' : 'start'"/><GripVertical v-if="editable" class="screen-grip" aria-hidden="true"/></div>
             <span v-if="!shown[slot].length" class="screen-empty">{{ name }}</span>
           </SlotStack>
         </div>
@@ -85,7 +86,7 @@ const mark = section => props.drag && ({ 'is-dragged': props.drag.id === section
 .screen-slot--bottom .sec-rows { gap: 0 1em; }
 .screen-slot--bottom .sec-label { font-size: .8em; }
 .screen-slot--bottom .sec-text { font-size: 1em; line-height: 1.2; text-align: center; }
-.screen-slot--bottom .sec-rows { justify-content: center; }
+.screen-slot--bottom :is(.sec-list, .sec-rows) { justify-content: center; }
 .screen-slot--bottom .sec-note { font-size: .8em; }
 .screen-slot--bottom .sec-row { padding-block: 0; font-size: 1em; }
 .screen-slot--bottom .sec-row--skipped { margin-top: 0; }
@@ -93,9 +94,13 @@ const mark = section => props.drag && ({ 'is-dragged': props.drag.id === section
 
 .screen-section { position: relative; min-width: 0; }
 .screen-section[data-section] { cursor: grab; touch-action: none; }
-.screen-section[data-section]::after { content: ""; position: absolute; z-index: 1; inset: -.14em -.2em; border: 2px solid transparent; border-radius: 6px; }
-@media (hover: hover) { .screen-section[data-section]:hover::after { border-color: var(--pk-line-strong); } }
-.screen-section.is-selected::after { border-color: var(--pk-accent); }
+.screen-section[data-section]::after { content: ""; position: absolute; z-index: 1; inset: -.14em -.2em; border: 1.5px dashed var(--pk-line-strong); border-radius: 6px; }
+/* It says that it can be taken, on the side where nothing is written. */
+.screen-grip { position: absolute; z-index: 2; top: -.1em; right: -.16em; width: clamp(8px, 1.6 * var(--pk-u), 18px); height: auto; color: var(--pk-ink-muted); }
+.screen-slot--right .screen-grip { right: auto; left: -.16em; }
+.screen-slot--bottom .screen-grip { top: -11px; right: -11px; border-radius: 4px; background: var(--pk-surface-raised); }
+@media (hover: hover) { .screen-section[data-section]:hover::after { border: 2px solid var(--pk-ink-muted); } }
+.screen-section.is-selected::after { border: 2px solid var(--pk-accent); }
 .screen-section.is-dragged { opacity: .35; }
 /* Where it would land. */
 .screen-section.is-before::before, .is-end .stack::after { content: ""; background: var(--pk-accent); border-radius: 2px; }

@@ -1,21 +1,31 @@
 /* What the sections work out from the tournament. Pure: no stores, no DOM. */
+import { readNumber } from '@/design-system/components/number.js'
 
-/** Seconds from now to the end of the level the players call `number`, breaks on the way included. Null if it is over or does not exist. */
-export function secondsToEndOf(number, { levels, index, seconds }) {
+/** Seconds from now to the end of the level the players call `number`, breaks on the way included, and with `withBreak` the one right after it
+ *  too. Null if that is over or does not exist. */
+export function secondsToEndOf(number, { levels, index, seconds }, withBreak = false) {
   let played = 0
-  const at = levels.findIndex(level => !level.break && ++played === number)
+  let at = levels.findIndex(level => !level.break && ++played === number)
+  if (withBreak && at >= 0 && levels[at + 1]?.break) at++
   if (at < index || at < 0) return null
   return seconds + levels.slice(index + 1, at + 1).reduce((sum, level) => sum + level.minutes * 60, 0)
 }
 
-/** Prizes as they are typed, one a line, first place first: '640', or '4-6: 90' for several places. Separators of thousands are ignored.
+const PLACE = /^(\d+)(st|nd|rd|th|º|ª)?(?:\s*[-–]\s*(\d+)(?:st|nd|rd|th|º|ª)?)?(\s*[:)=]\s*|\.\s+|\s+)(?=\D?\s*\d)/i
+const AMOUNT = /^(?:\p{Sc}|[a-z]{3}\s)?\s*(\d{1,3}(?:[\s'’]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)*)\s*(?:\p{Sc}|[a-z]{3}|kr|zł)?$/iu
+
+/** Prizes as people write them, one a line, first place first: '640', '€1.250', '12,50 €', '1st 500', or '4-6: 90' for several places. Numbers are
+ *  read as in every field of the design system.
  *  @returns {{amounts: number[], wrong: string[]}} the prize of each place, and the lines that could not be read */
 export function readPrizes(text) {
   const amounts = []
   const wrong = []
   for (const line of String(text ?? '').split('\n').map(line => line.trim()).filter(Boolean)) {
-    const [, from, to, amount] = line.match(/^(?:(\d+)(?:\s*[-–]\s*(\d+))?\s*:\s*)?(\d[\d.,\s]*)$/) ?? []
-    const prize = Number(amount?.replace(/[.,\s]/g, ''))
+    let [start, from, nth, to, sign] = line.match(PLACE) ?? []
+    // '1 500' is fifteen hundred: only a space is not enough to call the 1 a place.
+    if (start && !nth && !to && !sign.trim()) start = from = undefined
+    const [, amount] = line.slice(start?.length ?? 0).match(AMOUNT) ?? []
+    const prize = amount && readNumber(amount.replace(/[\s'’]/g, ''))
     const last = Number(to ?? from ?? amounts.length + 1)
     if (!prize || (from && Number(from) !== amounts.length + 1) || last < amounts.length + 1 || last > 1000) wrong.push(line)
     else while (amounts.length < last) amounts.push(prize)

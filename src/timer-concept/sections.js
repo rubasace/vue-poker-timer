@@ -5,7 +5,7 @@
  *   { text }                               words
  *
  * `fields` are the options, as the editor asks for them. One with `typed` holds facts of the tournament that somebody wrote, so it
- * survives a change of layout. */
+ * survives a change of layout. `many`: there can be several, each with its own words. */
 import { CalendarClock, ChartNoAxesColumn, CircleDollarSign, Clock, Coffee, Coins, Layers, ListOrdered, Repeat, Ticket, Trophy, Type, Users } from '@lucide/vue'
 import { formatChips, formatClock, formatMoney, formatTime } from '@/design-system/clock/format.js'
 import { ahead, places, prizeRows, readPrizes, secondsToEndOf } from './facts.js'
@@ -15,6 +15,8 @@ const fee = (price, rake, game) => `${money(price, game)}${rake ? ` + ${formatCh
 const chips = (amount, game) => formatChips(amount, { compactFrom: game.short ? 1e6 : Infinity })
 /** From five figures on, blinds in full would have to shrink too much to be read across a room: with `short` they are 12K, and never rounded. */
 export const blindsOf = (level, short) => ({ small: level.smallBlind, big: level.bigBlind, ante: level.ante, compactFrom: short && level.bigBlind >= 1e4 ? 1000 : Infinity })
+/** A wait beside the clock: from an hour on nobody needs its seconds, and 285:30 has to be worked out. */
+const wait = seconds => seconds < 3600 ? { value: formatClock(seconds) } : { value: `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, '0')}`, note: 'h' }
 const write = (amount, level, short) => formatChips(amount, { compactFrom: blindsOf(level, short).compactFrom, exact: true })
 
 export const types = {
@@ -36,7 +38,7 @@ export const types = {
   nextBreak: {
     label: 'Next break', icon: Coffee,
     // While one runs, nobody asks for the one after it.
-    read: (_, game) => game.breakIn && !game.onBreak ? { label: 'Next break', value: formatClock(game.breakIn, game), sub: `for ${game.breakMinutes} min` } : null
+    read: (_, game) => game.breakIn && !game.onBreak ? { label: 'Next break', ...wait(game.breakIn), sub: `for ${game.breakMinutes} min` } : null
   },
   prizePool: {
     label: 'Prize pool', icon: Coins,
@@ -56,12 +58,12 @@ export const types = {
   },
   registration: {
     label: 'Late registration', icon: Ticket,
-    fields: [{ key: 'closesAfter', kind: 'number', label: 'Closes at the end of level', min: 1, max: 99, typed: true }], defaults: { closesAfter: null },
+    fields: [{ key: 'closesAfter', kind: 'number', label: 'Closes at the end of level', min: 1, max: 99, typed: true }, { key: 'withBreak', kind: 'switch', label: 'And the break after it', typed: true }], defaults: { closesAfter: null, withBreak: false },
     missing: 'type the level it closes at',
-    read({ closesAfter }, game) {
+    read({ closesAfter, withBreak }, game) {
       if (!closesAfter) return null
-      const seconds = secondsToEndOf(closesAfter, game)
-      if (seconds !== null) return { label: 'Entry closes in', value: formatClock(seconds, game), sub: `after level ${closesAfter}`, short: true }
+      const seconds = secondsToEndOf(closesAfter, game, withBreak)
+      if (seconds !== null) return { label: 'Entry closes in', ...wait(seconds), sub: withBreak ? `level ${closesAfter} + break` : `after level ${closesAfter}`, short: true }
       // For one more level, so nobody has to ask; then it is old news.
       return game.number <= closesAfter + 1 ? { label: 'Registration', value: 'Closed' } : null
     }
@@ -106,13 +108,13 @@ export const types = {
     read: (_, game) => ({ label: 'Time', value: formatTime(game.now) })
   },
   stat: {
-    label: 'Your own figure', icon: CalendarClock,
+    label: 'Your own figure', icon: CalendarClock, many: true,
     fields: [{ key: 'label', kind: 'text', label: 'Name', typed: true, max: 24 }, { key: 'value', kind: 'text', label: 'Figure', typed: true, max: 24 }], defaults: { label: '', value: '' },
     missing: 'type a figure',
     read: ({ label, value }) => value.trim() ? { label: label.trim(), value: value.trim() } : null
   },
   text: {
-    label: 'Your own text', icon: Type,
+    label: 'Your own text', icon: Type, many: true,
     fields: [{ key: 'text', kind: 'lines', label: 'Text', typed: true, max: 140 }], defaults: { text: '' },
     missing: 'type the text',
     read: ({ text }) => text.trim() ? { text: text.trim() } : null
@@ -125,7 +127,7 @@ export function read(section, game) {
   return view && (view.text || view.value || view.rows?.length) ? view : null
 }
 /** Nobody has typed what it needs yet. */
-export const isWaiting = ({ type, options }) => Boolean(types[type].missing) && types[type].fields.filter(field => field.typed && field.kind !== 'switch').every(({ key }) => !String(options[key] ?? '').trim())
+export const isWaiting = ({ type, options }) => Boolean(types[type].missing) && types[type].fields.filter(field => field.typed && field.kind !== 'switch').every(({ key }) => !String(options?.[key] ?? '').trim())
 /** What a section shows, in one line of words, for the editor's list. */
 export function inWords(view) {
   if (view.text) return view.text

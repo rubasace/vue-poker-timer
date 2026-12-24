@@ -1,11 +1,13 @@
 /* The look of this page: the design system's themes and overrides, saved under a name of its own. */
 import { computed, nextTick, ref, watch } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
 import { hardToRead, overridable, readLegacyStorage, useTheme } from '@/design-system'
 import { toHex } from '@/design-system/theme/color.js'
+import { readLook } from '@/design-system/catalogue/readLook.js'
+import { useStored } from './stored.js'
 import { realStorage } from './tournament.js'
 
-const saved = useLocalStorage('poker-clock-concept-look', { theme: 'hundred', overrides: {}, background: null }, { mergeDefaults: true })
+const plain = { theme: 'hundred', overrides: {}, background: null }
+const saved = useStored('poker-clock-concept-look', plain, found => ({ ...plain, ...readLook(found) }))
 export const look = useTheme(JSON.parse(JSON.stringify(saved.value)))
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 watch(look, value => same(value, saved.value) || (saved.value = JSON.parse(JSON.stringify(value))), { deep: true })

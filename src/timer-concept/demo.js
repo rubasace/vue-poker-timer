@@ -13,7 +13,7 @@ const club = {
     ]))
   },
   entries: { entries: 64, reentries: 12, addons: 18, doubleAddons: 0 },
-  prizes: '520\n350\n240\n170\n120\n6-7: 80'
+  prizes: '560\n380\n270\n190\n140\n6-7: 80'
 }
 const major = {
   info: {
@@ -26,10 +26,10 @@ const major = {
     ]))
   },
   entries: { entries: 2140, reentries: 610, addons: 0, doubleAddons: 0 },
-  prizes: '240000\n160000\n112000\n80000\n58000\n42000\n30000\n21000\n15500\n10-12: 11200\n13-15: 9000\n16-20: 7200'
+  prizes: '220500\n150000\n107000\n78000\n57000\n42000\n31000\n23000\n17000\n10-12: 12500\n13-15: 10500\n16-20: 8500\n21-30: 6500\n31-50: 4500\n51-100: 2700\n101-200: 1500\n201-300: 980'
 }
 export const samplePrizes = [club.prizes, major.prizes]
-export const sampleClosesAfter = 8
+export const sampleRegistration = { closesAfter: 8, withBreak: true }
 export const sampleText = 'Kitchen open until midnight'
 
 /** `level` is the number the players see, or `break` for the one after it. */
@@ -40,7 +40,7 @@ export const moments = [
   { id: 'break', label: 'On a break', of: club, level: 8, onBreak: true, seconds: 642, remaining: 21 },
   { id: 'paused', label: 'Paused', of: club, level: 7, seconds: 754, remaining: 23, paused: true },
   { id: 'hour', label: 'Over an hour', of: major, level: 9, seconds: 5002, remaining: 1386 },
-  { id: 'millions', label: 'Blinds in millions', of: major, level: 25, seconds: 2830, remaining: 9 },
+  { id: 'millions', label: 'Blinds in millions', of: major, level: 25, seconds: 2830, remaining: 3 },
   { id: 'final', label: 'Final table', of: club, level: 17, seconds: 431, remaining: 5 }
 ]
 

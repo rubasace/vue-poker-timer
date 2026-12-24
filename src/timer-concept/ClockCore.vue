@@ -1,8 +1,8 @@
 <script setup>
 /* What never moves: level, state, time, blinds with their ante, what comes next. The state is the colour of the first line, behind a word,
  * so the digits and the blinds keep all their contrast in every state. The chips stand in that line too, away from between the time and
- * the blinds. On a break the blinds are the ones play returns to, smaller and under the name of
- * their level, and the line below says when. */
+ * the blinds. On a break the blinds are the ones play returns to, smaller and under the name
+ * of their level, and the line below says when. */
 import { computed } from 'vue'
 import { Coffee, Hourglass, Pause, Timer } from '@lucide/vue'
 import { PkBlinds, PkClockDigits, PkFit, PkLevelProgress, clockState, formatTime } from '@/design-system'
@@ -10,6 +10,8 @@ import { blindsOf } from './sections.js'
 
 const props = defineProps({ game: { type: Object, required: true } })
 const state = computed(() => clockState(props.game))
+/** Nobody is playing: the word takes the room of the chips, to be read from the far tables. */
+const still = computed(() => props.game.paused || props.game.onBreak)
 const word = computed(() => ({
   paused: props.game.started ? { text: 'Paused', icon: Pause } : { text: 'Not started', icon: Hourglass },
   urgent: { text: props.game.seconds ? 'Last minute' : 'Time’s up', icon: Timer }
@@ -33,9 +35,9 @@ const next = computed(() => {
   <section class="core" :class="[`core--${state}`, { 'core--on-break': game.onBreak }]" aria-label="Clock">
     <div class="core-in">
       <header class="core-bar">
-        <h2 class="core-level"><Coffee v-if="game.onBreak" aria-hidden="true"/>{{ game.onBreak ? 'Break' : `Level ${game.number}` }}</h2>
-        <span class="core-state" role="status"><template v-if="word"><component :is="word.icon" :stroke-width="2.6" aria-hidden="true"/>{{ word.text }}</template></span>
-        <PkLevelProgress class="core-rack" :seconds="game.seconds" :duration="game.duration" :added="game.added" :urgent-at="-1"/>
+        <h2 class="core-level" :class="{ 'core-level--alone': game.onBreak && !game.paused }"><Coffee v-if="game.onBreak" aria-hidden="true"/>{{ game.onBreak ? 'Break' : `Level ${game.number}` }}</h2>
+        <span class="core-state" role="status"><PkFit v-if="game.paused && word" :text="word.text" align="end"><component :is="word.icon" :stroke-width="2.6" aria-hidden="true"/>&nbsp;{{ word.text }}</PkFit><template v-else-if="word"><component :is="word.icon" :stroke-width="2.6" aria-hidden="true"/>{{ word.text }}</template></span>
+        <PkLevelProgress v-if="!still" class="core-rack" :seconds="game.seconds" :duration="game.duration" :added="game.added" :urgent-at="-1"/>
       </header>
       <PkClockDigits class="core-digits" steady align="center" :seconds="game.seconds" :paused="game.paused" :on-break="game.onBreak" :hours="game.hours"/>
       <div class="core-blinds">
@@ -68,6 +70,9 @@ const next = computed(() => {
 .core--running:not(.core--on-break) .core-bar { padding-inline: 0; }
 .core-level { display: flex; align-items: center; gap: .3em; flex: none; margin: 0; font-size: 1em; font-stretch: 112%; }
 .core-state { display: flex; align-items: center; gap: .28em; flex: none; }
+.core-level--alone { flex: 1; justify-content: center; font-size: 1.5em; }
+.core--paused .core-state { flex: 1; min-width: 0; font-size: 1.5em; }
+.core--paused .core-state svg { vertical-align: -.12em; }
 .core-bar svg { width: .95em; height: .95em; flex: none; }
 .core-rack { --pk-progress: var(--_on); flex: 1; justify-content: flex-end; min-width: 0; }
 .core--running:not(.core--on-break) .core-rack { --pk-progress: inherit; }
