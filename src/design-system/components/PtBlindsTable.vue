@@ -136,7 +136,7 @@ function dragMove(event) {
   .pt-blinds-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .pt-blinds-table .pt-blinds-row.pt-blinds-row { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: var(--pt-space-3); }
   .pt-blinds-row .pt-blinds-name { grid-column: 1; grid-row: 1; align-self: end; }
-  .pt-blinds-name + .pt-blinds-cell { grid-column: 1; grid-row: 2; }
+  .pt-blinds-row .pt-blinds-cell { grid-row: 2; }
   .pt-blinds-row .pt-blinds-remove { grid-column: 3; grid-row: 1; place-self: end; margin-bottom: 3px; }
   .pt-blinds-row .pt-blinds-cell.pt-blinds-cell--minutes { grid-column: 2; grid-row: 1; }
   .pt-blinds-cell::before { content: attr(data-title); display: block; margin-bottom: 3px; font-size: var(--pt-text-xs); color: var(--pt-ink-muted); }

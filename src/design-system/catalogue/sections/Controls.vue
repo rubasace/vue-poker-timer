@@ -1,11 +1,13 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { Pause, Play, Plus, RotateCcw, Settings, SkipForward, Trash2, Volume2 } from '@lucide/vue'
 import {
   PtBadge, PtButton, PtCard, PtCheckbox, PtColorField, PtDialog, PtFileField, PtIconButton, PtNumberField, PtSegmented, PtSelect, PtSpinner, PtStepper, PtSwitch, PtTabs, PtTextField,
   PtTooltip, useConfirm, useToast
 } from '@/design-system'
+import { contrast } from '../../theme/color.js'
 import Specimen from '../Specimen.vue'
+import { look } from '../look.js'
 
 const confirm = useConfirm()
 const toast = useToast()
@@ -28,6 +30,15 @@ const running = ref(false)
 const speed = ref('regular')
 const tab = ref('details')
 const colour = ref('#7fd1ff')
+/* A colour too close to this theme's ground, and its real contrast. Pick a better one and the warning goes. */
+const faint = ref(null)
+const canvas = ref('#000000')
+watch(() => look.theme, async theme => {
+  faint.value = theme === 'one' ? '#fc9841' : '#7a4a2a'
+  await nextTick()
+  canvas.value = getComputedStyle(document.documentElement).getPropertyValue('--pt-canvas').trim()
+}, { immediate: true })
+const faintRatio = computed(() => contrast(faint.value ?? '#f4f3f0', canvas.value) ?? 21)
 const sound = ref('two-bells.mp3')
 const open = ref(false)
 const long = ref(false)
@@ -113,7 +124,7 @@ async function restart() {
 <PtFileField label=&quot;New level&quot; :file-name=&quot;name&quot; accept=&quot;audio/*&quot; playable @select=&quot;setSound&quot;/>">
       <template #when>A colour over the theme’s, with the way back. A file, chosen or dropped, with what went wrong in words.</template>
       <div class="cat-fields">
-        <PtColorField v-model="colour" label="Digits" fallback="#f4f3f0"/><PtColorField label="Level" fallback="#fc9841" warning="2.1:1 on the background. Needs 3:1."/>
+        <PtColorField v-model="colour" label="Digits" fallback="#f4f3f0"/><PtColorField v-model="faint" label="Level" fallback="#f4f3f0" :warning="faintRatio < 3 ? `${(Math.floor(faintRatio * 10) / 10).toFixed(1)}:1 on the background. Needs 3:1.` : undefined"/>
         <PtFileField label="New level sound" accept="audio/*" :max-size="1000000" playable :file-name="sound" empty="No sound" @select="file => sound = file.name" @clear="sound = ''" @play="toast({ title: 'The app plays it here' })"/><PtFileField label="Last minute sound" accept="audio/*" :max-size="1000000" empty="No sound"/>
       </div>
     </Specimen>
